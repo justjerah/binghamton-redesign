@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+  <title>Binghamton University — Reimagined</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg:       #020c07;
+      --bg-2:     #04110a;
+      --bg-3:     #081910;
+      --bg-4:     #0c2018;
+      --surface:  #0a1a0e;
+      --lime:     #89CE6E;
+      --lime-dim: rgba(137,206,110,0.15);
+      --lime-xs:  rgba(137,206,110,0.06);
+      --lime-sm:  rgba(137,206,110,0.1);
+      --cream:    #EDE8DC;
+      --cream-2:  #C4BFB3;
+      --muted:    #7A7A6E;
+      --dimmer:   #4A4A44;
+      --border:   rgba(137,206,110,0.1);
+      --border-2: rgba(137,206,110,0.2);
+    }
+
+    /* ── LIGHT MODE token overrides ───────────────────────── */
+    [data-theme="light"] {
+      --bg:       #F5EFE6;
+      --bg-2:     #EDE6DB;
+      --bg-3:     #FDFAF5;
+      --bg-4:     #F0E9DF;
+      --surface:  #F8F3EE;
+      --lime:     #005A43;
+      --lime-dim: rgba(0,90,67,0.15);
+      --lime-xs:  rgba(0,90,67,0.06);
+      --lime-sm:  rgba(0,90,67,0.1);
+      --cream:    #1A2B20;
+      --cream-2:  #3D5246;
+      --muted:    #6B7B70;
+      --dimmer:   #9AA89E;
+      --border:   rgba(0,90,67,0.1);
+      --border-2: rgba(0,90,67,0.2);
+    }
+
+    /* ── Light-mode component overrides ───────────────────── */
+    [data-theme="light"] body { background: var(--bg); }
+
+    [data-theme="light"] .nav-island {
+      background: rgba(253,250,245,0.84);
+      border-color: rgba(0,90,67,0.15);
+    }
+    [data-theme="light"] .mob-overlay {
+      background: rgba(245,239,230,0.96);
+    }
+    [data-theme="light"] .mob-link { color: #1A2B20; }
+    [data-theme="light"] .mob-link:hover { color: #005A43; }
+    [data-theme="light"] .ham-ln { background: #1A2B20; }
+
+    [data-theme="light"] .card {
+      background: var(--bg-3);
+      box-shadow: 0 1px 4px rgba(0,30,20,0.06);
+    }
+    [data-theme="light"] .card:hover {
+      background: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(0,30,20,0.09);
+    }
+    [data-theme="light"] .bezel {
+      background: rgba(0,90,67,0.05);
+      border-color: rgba(0,90,67,0.12);
+    }
+    [data-theme="light"] .bezel-core {
+      background: var(--bg-3);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.7);
+    }
+
+    [data-theme="light"] .btn-lime {
+      background: #005A43;
+      color: #FDFAF5;
+    }
+    [data-theme="light"] .btn-lime:hover { background: #007041; }
+    [data-theme="light"] .btn-lime .btn-icon { background: rgba(0,0,0,0.12); }
+
+    [data-theme="light"] .btn-ghost {
+      border-color: rgba(26,43,32,0.2);
+      color: var(--cream-2);
+    }
+    [data-theme="light"] .btn-ghost:hover {
+      border-color: rgba(26,43,32,0.4);
+      background: rgba(26,43,32,0.04);
+      color: var(--cream);
+    }
+
+    [data-theme="light"] .adm-row { background: var(--bg-3); }
+    [data-theme="light"] .adm-row:hover { background: var(--bg-4); }
+    [data-theme="light"] .adm-icon { border-color: rgba(0,90,67,0.2); color: #005A43; }
+
+    [data-theme="light"] #cursor-glow {
+      background: radial-gradient(circle, rgba(0,90,67,0.04) 0%, transparent 70%);
+    }
+    [data-theme="light"] .orb { opacity: 0.18; }
+
+    [data-theme="light"] .social-btn {
+      border-color: rgba(0,90,67,0.2);
+      color: #005A43;
+    }
+    [data-theme="light"] .social-btn:hover { background: rgba(0,90,67,0.08); }
+    [data-theme="light"] .ft-link { color: var(--muted); }
+    [data-theme="light"] .ft-link:hover { color: var(--cream); }
+
+    /* knob slides right in light mode */
+    [data-theme="light"] .theme-knob { left: 29px; }
+
+    /* ── Global transition for theme swap ──────────────────── */
+    *, *::before, *::after {
+      transition-property: background-color, border-color, color, box-shadow, opacity;
+      transition-duration: 0.35s;
+      transition-timing-function: cubic-bezier(0.32,0.72,0,1);
+    }
+    /* Exclude motion-sensitive properties from blanket transition */
+    .reveal, .card, .btn, .ham-ln, .mob-link, .theme-knob,
+    .adm-row, .adm-icon, .social-btn, .ticker-track { transition-property: none; }
+    .reveal {
+      transition: opacity 0.85s cubic-bezier(0.32,0.72,0,1),
+                  transform 0.85s cubic-bezier(0.32,0.72,0,1);
+    }
+    .card {
+      transition: border-color 0.6s cubic-bezier(0.32,0.72,0,1),
+                  background-color 0.6s cubic-bezier(0.32,0.72,0,1),
+                  box-shadow 0.6s cubic-bezier(0.32,0.72,0,1),
+                  transform 0.6s cubic-bezier(0.32,0.72,0,1);
+    }
+    .btn {
+      transition: all 0.5s cubic-bezier(0.32,0.72,0,1);
+    }
+    .ham-ln {
+      transition: transform 0.4s cubic-bezier(0.32,0.72,0,1),
+                  opacity 0.3s ease, background-color 0.35s ease;
+    }
+    .mob-link {
+      transition: opacity 0.55s cubic-bezier(0.32,0.72,0,1),
+                  transform 0.55s cubic-bezier(0.32,0.72,0,1),
+                  color 0.25s ease;
+    }
+    .theme-knob {
+      transition: left 0.42s cubic-bezier(0.32,0.72,0,1),
+                  background-color 0.35s ease;
+    }
+    .adm-row {
+      transition: background-color 0.4s cubic-bezier(0.32,0.72,0,1);
+    }
+    .adm-icon, .social-btn {
+      transition: all 0.35s cubic-bezier(0.32,0.72,0,1);
+    }
+
+    /* ── Theme toggle pill ─────────────────────────────────── */
+    .theme-toggle {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 52px;
+      height: 26px;
+      border-radius: 9999px;
+      background: var(--lime-xs);
+      border: 1px solid var(--border-2);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+    .theme-toggle:hover { border-color: var(--lime); }
+    .toggle-icon {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1;
+      user-select: none;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .theme-knob {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--lime);
+      pointer-events: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Grain overlay ─────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0.026;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    /* ── Custom scrollbar ──────────────────────────────────── */
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--lime); border-radius: 2px; }
+
+    /* ── Typography ────────────────────────────────────────── */
+    .f-serif { font-family: 'Fraunces', Georgia, serif; }
+    .f-sans  { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* ── Eyebrow tag ───────────────────────────────────────── */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--lime-xs);
+      border: 1px solid var(--border-2);
+      border-radius: 9999px;
+      padding: 5px 14px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+    .eyebrow .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--lime);
+      flex-shrink: 0;
+    }
+
+    /* ── Double-Bezel card ─────────────────────────────────── */
+    .bezel {
+      background: var(--lime-xs);
+      border: 1px solid var(--border);
+      padding: 2px;
+      border-radius: 1.5rem;
+    }
+    .bezel-core {
+      background: var(--bg-3);
+      border-radius: calc(1.5rem - 2px);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.035);
+      overflow: hidden;
+    }
+
+    /* ── Stat / news cards ─────────────────────────────────── */
+    .card {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      transition: border-color 0.6s cubic-bezier(0.32,0.72,0,1),
+                  background   0.6s cubic-bezier(0.32,0.72,0,1),
+                  transform    0.6s cubic-bezier(0.32,0.72,0,1);
+    }
+    .card:hover {
+      border-color: rgba(137,206,110,0.28);
+      background: var(--bg-4);
+      transform: translateY(-4px);
+    }
+    .card-img-wrap { overflow: hidden; }
+    .card-img-wrap img {
+      transition: transform 0.9s cubic-bezier(0.32,0.72,0,1);
+      will-change: transform;
+    }
+    .card:hover .card-img-wrap img { transform: scale(1.05); }
+
+    /* ── Pill button – primary ─────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 9999px;
+      padding: 13px 24px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: all 0.5s cubic-bezier(0.32,0.72,0,1);
+      white-space: nowrap;
+    }
+    .btn-lime {
+      background: var(--lime);
+      color: var(--bg);
+    }
+    .btn-lime:hover { background: #a8dc90; transform: translateY(-1px); }
+    .btn-lime:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--cream-2);
+      border: 1px solid rgba(237,232,220,0.18);
+    }
+    .btn-ghost:hover {
+      border-color: rgba(237,232,220,0.45);
+      background: rgba(237,232,220,0.04);
+      color: var(--cream);
+    }
+
+    /* btn trailing icon */
+    .btn-icon {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.16);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      transition: transform 0.5s cubic-bezier(0.32,0.72,0,1),
+                  background 0.5s cubic-bezier(0.32,0.72,0,1);
+      flex-shrink: 0;
+    }
+    .btn-lime:hover .btn-icon { transform: translate(2px,-2px) scale(1.08); }
+    .btn-ghost:hover .btn-icon { transform: translate(2px,-2px) scale(1.08); }
+
+    /* ── Nav island ────────────────────────────────────────── */
+    .nav-island {
+      background: rgba(4,17,10,0.72);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid rgba(137,206,110,0.13);
+      border-radius: 9999px;
+    }
+
+    /* ── Hamburger lines ───────────────────────────────────── */
+    .ham-ln {
+      display: block;
+      width: 20px; height: 1.5px;
+      background: var(--cream);
+      border-radius: 2px;
+      transform-origin: center;
+      transition: transform 0.4s cubic-bezier(0.32,0.72,0,1),
+                  opacity   0.3s ease;
+    }
+
+    /* ── Mobile overlay ────────────────────────────────────── */
+    .mob-overlay {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(2,12,7,0.94);
+      backdrop-filter: blur(60px);
+      -webkit-backdrop-filter: blur(60px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.32,0.72,0,1);
+    }
+    .mob-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mob-link {
+      display: block;
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.8rem,9vw,5.5rem);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.1;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.55s cubic-bezier(0.32,0.72,0,1),
+                  transform 0.55s cubic-bezier(0.32,0.72,0,1),
+                  color 0.25s ease;
+    }
+    .mob-link:hover { color: var(--lime); }
+    .mob-overlay.open .mob-link { opacity: 1; transform: translateY(0); }
+    .mob-overlay.open .mob-link:nth-child(1) { transition-delay: 0.07s; }
+    .mob-overlay.open .mob-link:nth-child(2) { transition-delay: 0.13s; }
+    .mob-overlay.open .mob-link:nth-child(3) { transition-delay: 0.19s; }
+    .mob-overlay.open .mob-link:nth-child(4) { transition-delay: 0.25s; }
+    .mob-overlay.open .mob-link:nth-child(5) { transition-delay: 0.31s; }
+    .mob-overlay.open .mob-link:nth-child(6) { transition-delay: 0.37s; }
+
+    /* ── Scroll reveal ─────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.85s cubic-bezier(0.32,0.72,0,1),
+                  transform 0.85s cubic-bezier(0.32,0.72,0,1);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.16s; }
+    .d3 { transition-delay: 0.24s; }
+    .d4 { transition-delay: 0.32s; }
+    .d5 { transition-delay: 0.40s; }
+
+    /* ── Hairline divider ──────────────────────────────────── */
+    .rule { border: none; height: 1px; background: var(--border); }
+
+    /* ── Ticker ────────────────────────────────────────────── */
+    .ticker-track {
+      display: flex;
+      gap: 40px;
+      white-space: nowrap;
+      animation: ticker 26s linear infinite;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── Scroll line animation ─────────────────────────────── */
+    @keyframes scanline {
+      0%   { left: -50%; }
+      100% { left: 150%; }
+    }
+
+    /* ── Orb glow shapes ───────────────────────────────────── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+    }
+
+    /* ── Nav link ──────────────────────────────────────────── */
+    .nav-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cream-2);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .nav-link:hover { color: var(--lime); }
+
+    /* ── Admission row link ────────────────────────────────── */
+    .adm-row {
+      padding: 22px 28px;
+      background: var(--bg-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.4s cubic-bezier(0.32,0.72,0,1);
+      border-radius: 0;
+    }
+    .adm-row:hover { background: var(--bg-4); }
+    .adm-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--lime);
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: all 0.4s cubic-bezier(0.32,0.72,0,1);
+    }
+    .adm-row:hover .adm-icon {
+      background: var(--lime-sm);
+      transform: translate(2px,-2px);
+    }
+
+    /* ── Cursor glow ───────────────────────────────────────── */
+    #cursor-glow {
+      position: fixed;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(137,206,110,0.055) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      transform: translate(-50%,-50%);
+      transition: opacity 0.3s ease;
+    }
+
+    /* ── Responsive ────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .desktop-nav { display: none !important; }
+      .desktop-cta { display: none !important; }
+    }
+    @media (min-width: 901px) {
+      .desktop-nav { display: flex !important; }
+      .desktop-cta { display: inline-flex !important; }
+    }
+    @media (max-width: 768px) {
+      .two-col   { grid-template-columns: 1fr !important; }
+      .three-col { grid-template-columns: 1fr !important; }
+      .four-col  { grid-template-columns: 1fr 1fr !important; }
+      .bento-grid > * { grid-column: span 12 !important; grid-row: span 1 !important; }
+      .news-bento > * { grid-column: span 12 !important; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr) !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- cursor glow -->
+<div id="cursor-glow"></div>
+
+<!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+<nav style="position:fixed;top:0;left:0;right:0;z-index:80;padding:18px 20px;">
+  <div class="nav-island" style="max-width:920px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;">
+
+    <!-- wordmark -->
+    <a href="#" style="display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;">
+      <div style="width:30px;height:30px;background:var(--lime);border-radius:7px;display:flex;align-items:center;justify-content:center;">
+        <span class="f-serif" style="font-size:15px;font-weight:800;color:var(--bg);line-height:1;">B</span>
+      </div>
+      <span class="f-sans desktop-nav" style="font-size:13px;font-weight:600;color:var(--cream);letter-spacing:0.01em;">Binghamton</span>
+    </a>
+
+    <!-- desktop links -->
+    <div class="desktop-nav" style="display:flex;gap:26px;align-items:center;">
+      <a href="#academics" class="nav-link">Academics</a>
+      <a href="#admissions" class="nav-link">Admissions</a>
+      <a href="#research" class="nav-link">Research</a>
+      <a href="#campus" class="nav-link">Campus Life</a>
+      <a href="#news" class="nav-link">News</a>
+    </div>
+
+    <!-- right cluster -->
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a href="#admissions" class="btn btn-lime desktop-cta" style="padding:9px 18px;font-size:12px;">
+        Apply Now <span class="btn-icon" style="width:22px;height:22px;font-size:11px;">↗</span>
+      </a>
+      <!-- theme toggle -->
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle light/dark mode">
+        <span class="toggle-icon">☾</span>
+        <span class="toggle-icon">☀</span>
+        <span class="theme-knob" id="themeKnob"></span>
+      </button>
+      <!-- hamburger -->
+      <button id="menuBtn" aria-label="Toggle menu"
+        style="background:var(--lime-xs);border:1px solid var(--border-2);border-radius:9999px;padding:11px 13px;
+               display:flex;flex-direction:column;gap:5px;cursor:pointer;align-items:center;position:relative;z-index:95;">
+        <span class="ham-ln" id="hl1"></span>
+        <span class="ham-ln" id="hl2"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- mobile overlay -->
+<div class="mob-overlay" id="mobMenu">
+  <div style="padding:120px 36px 60px;height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+    <nav style="display:flex;flex-direction:column;gap:4px;">
+      <a href="#academics"  class="mob-link" onclick="closeMenu()">Academics</a>
+      <a href="#admissions" class="mob-link" onclick="closeMenu()">Admissions</a>
+      <a href="#research"   class="mob-link" onclick="closeMenu()">Research</a>
+      <a href="#campus"     class="mob-link" onclick="closeMenu()">Campus Life</a>
+      <a href="#news"       class="mob-link" onclick="closeMenu()">News</a>
+      <a href="#"           class="mob-link" onclick="closeMenu()">About</a>
+    </nav>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <a href="#" class="btn btn-lime">Apply Now <span class="btn-icon">↗</span></a>
+      <a href="#" class="btn btn-ghost">Request Info</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ HERO ════════════════════════════════ -->
+<section style="min-height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;
+                justify-content:flex-end;padding:0 24px 80px;">
+
+  <!-- ambient orbs -->
+  <div class="orb" style="width:700px;height:700px;background:rgba(0,67,51,0.45);top:-180px;left:-250px;"></div>
+  <div class="orb" style="width:500px;height:500px;background:rgba(137,206,110,0.07);bottom:60px;right:-120px;"></div>
+  <div class="orb" style="width:260px;height:260px;background:rgba(0,117,65,0.14);top:42%;left:38%;"></div>
+
+  <!-- giant letterform -->
+  <div aria-hidden="true" style="position:absolute;right:-60px;top:50%;transform:translateY(-55%);
+    font-family:'Fraunces',serif;font-size:clamp(280px,38vw,580px);font-weight:900;
+    color:rgba(137,206,110,0.038);line-height:1;pointer-events:none;user-select:none;">B</div>
+
+  <!-- content -->
+  <div style="position:relative;z-index:2;max-width:1200px;margin:0 auto;width:100%;">
+
+    <div style="margin-bottom:28px;" class="reveal">
+      <span class="eyebrow"><span class="dot"></span>#1 SUNY · Wall Street Journal 2025</span>
+    </div>
+
+    <h1 class="f-serif reveal d1" style="font-size:clamp(3.4rem,9.5vw,9rem);font-weight:300;
+       line-height:0.93;letter-spacing:-0.033em;color:var(--cream);max-width:880px;margin-bottom:36px;">
+      Where bold<br>
+      <em style="font-style:italic;color:var(--lime);">minds</em> become<br>
+      world&nbsp;builders.
+    </h1>
+
+    <div class="reveal d2" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-bottom:56px;">
+      <p style="font-size:clamp(13px,1.4vw,16px);color:var(--muted);max-width:400px;line-height:1.7;font-weight:300;">
+        New York's premier public research university. 130+ programs.
+        $1.79B annual economic impact. One community, boundless impact.
+      </p>
+      <div style="width:1px;height:44px;background:var(--border-2);flex-shrink:0;"></div>
+      <div style="display:flex;gap:11px;flex-wrap:wrap;">
+        <a href="#admissions" class="btn btn-lime">Explore Programs <span class="btn-icon">↗</span></a>
+        <a href="#campus"     class="btn btn-ghost">Virtual Tour</a>
+      </div>
+    </div>
+
+    <!-- stat strip -->
+    <div class="hero-stats reveal d3"
+      style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+             background:var(--border);border-radius:14px;overflow:hidden;max-width:680px;">
+      <div style="padding:18px 22px;background:var(--bg);">
+        <div class="f-serif" style="font-size:2rem;font-weight:300;color:var(--lime);line-height:1;">#1</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.05em;">SUNY System</div>
+      </div>
+      <div style="padding:18px 22px;background:var(--bg);">
+        <div class="f-serif" style="font-size:2rem;font-weight:300;color:var(--lime);line-height:1;">#4</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.05em;">Best Value Public</div>
+      </div>
+      <div style="padding:18px 22px;background:var(--bg);">
+        <div class="f-serif" style="font-size:2rem;font-weight:300;color:var(--lime);line-height:1;">17K+</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.05em;">Students</div>
+      </div>
+      <div style="padding:18px 22px;background:var(--bg);">
+        <div class="f-serif" style="font-size:2rem;font-weight:300;color:var(--lime);line-height:1;">130+</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.05em;">Programs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- scroll hint -->
+  <div style="position:absolute;bottom:28px;right:32px;display:flex;align-items:center;gap:9px;opacity:0.35;">
+    <span style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--cream);">Scroll</span>
+    <div style="width:36px;height:1px;background:var(--cream);position:relative;overflow:hidden;">
+      <div style="position:absolute;left:-50%;width:50%;height:100%;background:var(--lime);
+                  animation:scanline 2.2s ease-in-out infinite;"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════ TICKER ══════════════════════════════ -->
+<div style="overflow:hidden;padding:14px 0;border-top:1px solid var(--border);
+            border-bottom:1px solid var(--border);background:var(--bg-2);">
+  <div class="ticker-track" style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#5a6b5a;">
+    <span>#1 SUNY — Wall Street Journal 2025</span><span style="color:var(--lime);">✦</span>
+    <span>#4 Best Value Public — US News 2025</span><span style="color:var(--lime);">✦</span>
+    <span>#56 Research University — Forbes America's Top Colleges</span><span style="color:var(--lime);">✦</span>
+    <span>$1.79 Billion Generated for New York State</span><span style="color:var(--lime);">✦</span>
+    <span>Top 25 Colleges in the Nation — College Raptor</span><span style="color:var(--lime);">✦</span>
+    <span>17,000+ Students from 100+ Countries</span><span style="color:var(--lime);">✦</span>
+    <span>#1 SUNY — Wall Street Journal 2025</span><span style="color:var(--lime);">✦</span>
+    <span>#4 Best Value Public — US News 2025</span><span style="color:var(--lime);">✦</span>
+    <span>#56 Research University — Forbes America's Top Colleges</span><span style="color:var(--lime);">✦</span>
+    <span>$1.79 Billion Generated for New York State</span><span style="color:var(--lime);">✦</span>
+    <span>Top 25 Colleges in the Nation — College Raptor</span><span style="color:var(--lime);">✦</span>
+    <span>17,000+ Students from 100+ Countries</span><span style="color:var(--lime);">✦</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ RANKINGS BENTO ═══════════════════════ -->
+<section id="rankings" style="padding:120px 24px;">
+  <div style="max-width:1200px;margin:0 auto;">
+
+    <div style="margin-bottom:60px;">
+      <div class="eyebrow reveal" style="margin-bottom:18px;"><span class="dot"></span>Recognition</div>
+      <h2 class="f-serif reveal d1"
+        style="font-size:clamp(2.4rem,5.5vw,4.8rem);font-weight:300;line-height:1.02;letter-spacing:-0.025em;">
+        Ranked among the<br><em style="color:var(--lime);">very best.</em>
+      </h2>
+    </div>
+
+    <!-- BENTO GRID -->
+    <div class="bento-grid" style="display:grid;grid-template-columns:repeat(12,1fr);gap:10px;">
+
+      <!-- ① Hero rank card — WSJ -->
+      <div class="bezel reveal" style="grid-column:span 7;grid-row:span 2;">
+        <div class="bezel-core" style="padding:52px;min-height:300px;display:flex;
+             flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+          <div aria-hidden="true" style="position:absolute;right:-24px;bottom:-24px;
+            font-family:'Fraunces',serif;font-size:180px;font-weight:900;
+            color:rgba(137,206,110,0.045);line-height:1;pointer-events:none;">#1</div>
+          <div>
+            <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;
+                        color:var(--muted);margin-bottom:14px;">Wall Street Journal · 2025</div>
+            <div class="f-serif" style="font-size:clamp(3rem,6.5vw,6rem);font-weight:300;
+                 color:var(--lime);line-height:1;letter-spacing:-0.04em;">
+              #1 <em style="font-size:0.42em;color:var(--cream-2);">SUNY</em>
+            </div>
+          </div>
+          <p style="font-size:15px;color:var(--muted);max-width:300px;line-height:1.65;font-weight:300;">
+            #2 public and #13 university overall in New York State.
+          </p>
+        </div>
+      </div>
+
+      <!-- ② US News -->
+      <div class="card reveal d1" style="grid-column:span 5;padding:36px;">
+        <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">
+          U.S. News &amp; World Report · 2025
+        </div>
+        <div class="f-serif" style="font-size:clamp(2.4rem,4.5vw,4.2rem);font-weight:300;
+             color:var(--cream);line-height:1;letter-spacing:-0.025em;">#4</div>
+        <p style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6;">
+          Best Value public in the nation, based on academic quality and access to financial aid.
+        </p>
+      </div>
+
+      <!-- ③ Forbes -->
+      <div class="card reveal d2" style="grid-column:span 3;padding:30px;
+           display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);">Forbes</div>
+        <div>
+          <div class="f-serif" style="font-size:3rem;font-weight:300;color:var(--lime);line-height:1;">#56</div>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;">Research University Nationally</p>
+        </div>
+      </div>
+
+      <!-- ④ College Raptor -->
+      <div class="card reveal d3" style="grid-column:span 2;padding:30px;
+           display:flex;flex-direction:column;justify-content:space-between;
+           background:rgba(137,206,110,0.05);">
+        <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);">College Raptor</div>
+        <div>
+          <div class="f-serif" style="font-size:3rem;font-weight:300;color:var(--cream);line-height:1;">25</div>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px;">Top 25 Colleges in the Nation</p>
+        </div>
+      </div>
+
+      <!-- ⑤ Economic Impact – full width -->
+      <div class="card reveal d1" style="grid-column:span 12;padding:36px 48px;
+           display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;">
+        <div>
+          <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">
+            Annual Economic Impact
+          </div>
+          <div class="f-serif" style="font-size:clamp(1.9rem,4vw,3.4rem);font-weight:300;
+               color:var(--lime);letter-spacing:-0.025em;">$1.79 Billion</div>
+          <p style="font-size:13px;color:var(--muted);margin-top:6px;">Generated for New York State.</p>
+        </div>
+        <div style="height:1px;flex:1;min-width:40px;max-width:180px;background:var(--border);"></div>
+        <a href="#" class="btn btn-ghost" style="font-size:12px;">Read the Full Report →</a>
+      </div>
+
+    </div><!-- /bento -->
+  </div>
+</section>
+
+<hr class="rule" style="max-width:1200px;margin:0 auto;">
+
+
+<!-- ═══════════════════════════════ ADMISSIONS ══════════════════════════ -->
+<section id="admissions" style="padding:120px 24px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="two-col" style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;">
+
+      <!-- left -->
+      <div>
+        <div class="eyebrow reveal" style="margin-bottom:22px;"><span class="dot"></span>Admissions</div>
+        <h2 class="f-serif reveal d1"
+          style="font-size:clamp(2.3rem,4.5vw,4rem);font-weight:300;line-height:1.03;
+                 letter-spacing:-0.025em;margin-bottom:26px;">
+          Your next chapter<br>starts <em style="color:var(--lime);">here.</em>
+        </h2>
+        <p class="reveal d2" style="font-size:15px;color:var(--muted);line-height:1.75;
+           max-width:400px;font-weight:300;margin-bottom:44px;">
+          Join a nationally distinguished community of scholars. World-class academics
+          at a public university price — with over $200M in financial aid awarded each year.
+        </p>
+
+        <!-- accordion rows -->
+        <div class="reveal d3" style="border-radius:1.25rem;overflow:hidden;
+             border:1px solid var(--border);display:flex;flex-direction:column;gap:1px;
+             background:var(--border);">
+          <a href="https://www.binghamton.edu/admissions/undergraduate/" target="_blank"
+            class="adm-row" style="text-decoration:none;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:3px;">Undergraduate Admissions</div>
+              <div style="font-size:11px;color:var(--muted);">Visit · Apply · Request Info</div>
+            </div>
+            <div class="adm-icon">↗</div>
+          </a>
+          <a href="https://www.binghamton.edu/admissions/graduate/" target="_blank"
+            class="adm-row" style="text-decoration:none;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:3px;">Graduate Programs</div>
+              <div style="font-size:11px;color:var(--muted);">60+ graduate programs available</div>
+            </div>
+            <div class="adm-icon">↗</div>
+          </a>
+          <a href="#" class="adm-row" style="text-decoration:none;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:3px;">International Students</div>
+              <div style="font-size:11px;color:var(--muted);">Global community · 100+ countries represented</div>
+            </div>
+            <div class="adm-icon">↗</div>
+          </a>
+          <a href="#" class="adm-row" style="text-decoration:none;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:3px;">Financial Aid &amp; Scholarships</div>
+              <div style="font-size:11px;color:var(--muted);">$200M+ awarded annually</div>
+            </div>
+            <div class="adm-icon">↗</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- right cards -->
+      <div style="display:flex;flex-direction:column;gap:14px;padding-top:72px;">
+
+        <div class="bezel reveal">
+          <div class="bezel-core" style="padding:36px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+              <div style="width:38px;height:38px;background:var(--lime-sm);border-radius:10px;
+                          display:flex;align-items:center;justify-content:center;font-size:19px;">🎓</div>
+              <span style="font-size:13px;font-weight:600;color:var(--cream);">Start Your Application</span>
+            </div>
+            <p style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:22px;">
+              Applications open for Fall 2026. Join over 45,000 applicants who chose Binghamton last year.
+            </p>
+            <a href="https://www.binghamton.edu/admissions/undergraduate/apply/" target="_blank"
+              class="btn btn-lime" style="width:100%;justify-content:center;">
+              Apply Now <span class="btn-icon">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bezel reveal d1">
+          <div class="bezel-core" style="padding:36px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+              <div style="width:38px;height:38px;background:var(--lime-sm);border-radius:10px;
+                          display:flex;align-items:center;justify-content:center;font-size:19px;">📍</div>
+              <span style="font-size:13px;font-weight:600;color:var(--cream);">Visit Campus</span>
+            </div>
+            <p style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:22px;">
+              Experience Binghamton in person. Daily tours available. Virtual options also offered year-round.
+            </p>
+            <a href="https://www.binghamton.edu/admissions/undergraduate/visit/" target="_blank"
+              class="btn btn-ghost" style="width:100%;justify-content:center;">
+              Schedule a Visit
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule" style="max-width:1200px;margin:0 auto;">
+
+
+<!-- ═══════════════════════════════ SCHOOLS ══════════════════════════════ -->
+<section id="academics" style="padding:120px 24px;">
+  <div style="max-width:1200px;margin:0 auto;">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;
+                margin-bottom:60px;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div class="eyebrow reveal" style="margin-bottom:18px;"><span class="dot"></span>Schools &amp; Colleges</div>
+        <h2 class="f-serif reveal d1"
+          style="font-size:clamp(2.3rem,5vw,4.2rem);font-weight:300;line-height:1.03;letter-spacing:-0.025em;">
+          Six colleges.<br><em style="color:var(--lime);">Infinite paths.</em>
+        </h2>
+      </div>
+      <a href="https://www.binghamton.edu/academics/" target="_blank"
+        class="btn btn-ghost reveal" style="align-self:flex-end;">View All Programs →</a>
+    </div>
+
+    <div class="three-col" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+
+      <div class="card reveal" style="padding:32px;">
+        <div style="width:42px;height:42px;background:var(--lime-sm);border-radius:11px;
+                    margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:20px;">⚗️</div>
+        <h3 class="f-serif" style="font-size:1.35rem;font-weight:400;color:var(--cream);
+                                    margin-bottom:9px;line-height:1.2;">Harpur College</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">
+          Arts, Sciences &amp; Humanities — the academic heart of Binghamton with 60+ majors.
+        </p>
+        <a href="#" style="font-size:11px;color:var(--lime);text-decoration:none;
+           letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Explore →</a>
+      </div>
+
+      <div class="card reveal d1" style="padding:32px;">
+        <div style="width:42px;height:42px;background:var(--lime-sm);border-radius:11px;
+                    margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:20px;">💼</div>
+        <h3 class="f-serif" style="font-size:1.35rem;font-weight:400;color:var(--cream);
+                                    margin-bottom:9px;line-height:1.2;">School of Management</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">
+          AACSB-accredited. Wall Street connections, career-ready curriculum and deep industry partnerships.
+        </p>
+        <a href="#" style="font-size:11px;color:var(--lime);text-decoration:none;
+           letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Explore →</a>
+      </div>
+
+      <div class="card reveal d2" style="padding:32px;">
+        <div style="width:42px;height:42px;background:var(--lime-sm);border-radius:11px;
+                    margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:20px;">⚙️</div>
+        <h3 class="f-serif" style="font-size:1.35rem;font-weight:400;color:var(--cream);
+                                    margin-bottom:9px;line-height:1.2;">Watson College</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">
+          Engineering &amp; Applied Science. Cutting-edge research and industry-leading faculty.
+        </p>
+        <a href="#" style="font-size:11px;color:var(--lime);text-decoration:none;
+           letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Explore →</a>
+      </div>
+
+      <div class="card reveal d1" style="padding:32px;">
+        <div style="width:42px;height:42px;background:var(--lime-sm);border-radius:11px;
+                    margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:20px;">🏥</div>
+        <h3 class="f-serif" style="font-size:1.35rem;font-weight:400;color:var(--cream);
+                                    margin-bottom:9px;line-height:1.2;">Decker College</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">
+          Nursing &amp; Health Sciences. Clinically focused. Community-driven outcomes.
+        </p>
+        <a href="#" style="font-size:11px;color:var(--lime);text-decoration:none;
+           letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Explore →</a>
+      </div>
+
+      <div class="card reveal d2" style="padding:32px;">
+        <div style="width:42px;height:42px;background:var(--lime-sm);border-radius:11px;
+                    margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:20px;">⚖️</div>
+        <h3 class="f-serif" style="font-size:1.35rem;font-weight:400;color:var(--cream);
+                                    margin-bottom:9px;line-height:1.2;">Binghamton Law</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">
+          Rigorous legal training at a top public institution. Thomas J. Watson School of Law.
+        </p>
+        <a href="#" style="font-size:11px;color:var(--lime);text-decoration:none;
+           letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Explore →</a>
+      </div>
+
+      <div class="card reveal d3" style="padding:32px;background:rgba(137,206,110,0.04);
+           border-color:rgba(137,206,110,0.16);">
+        <div style="width:42px;height:42px;background:var(--lime-sm);border-radius:11px;
+                    margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:20px;">🌍</div>
+        <h3 class="f-serif" style="font-size:1.35rem;font-weight:400;color:var(--cream);
+                                    margin-bottom:9px;line-height:1.2;">College of Community &amp; Public Affairs</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">
+          Social work, public administration, human development, and education programs.
+        </p>
+        <a href="#" style="font-size:11px;color:var(--lime);text-decoration:none;
+           letter-spacing:0.06em;text-transform:uppercase;font-weight:700;">Explore →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="rule" style="max-width:1200px;margin:0 auto;">
+
+
+<!-- ═══════════════════════════════ NEWS BENTO ══════════════════════════ -->
+<section id="news" style="padding:120px 24px;">
+  <div style="max-width:1200px;margin:0 auto;">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;
+                margin-bottom:60px;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div class="eyebrow reveal" style="margin-bottom:18px;"><span class="dot"></span>Latest from Bing</div>
+        <h2 class="f-serif reveal d1"
+          style="font-size:clamp(2.3rem,5vw,4.2rem);font-weight:300;line-height:1.03;letter-spacing:-0.025em;">
+          Research that<br><em style="color:var(--lime);">moves the world.</em>
+        </h2>
+      </div>
+      <a href="https://www.binghamton.edu/news/" target="_blank"
+        class="btn btn-ghost reveal" style="align-self:flex-end;">All News →</a>
+    </div>
+
+    <!-- News bento -->
+    <div class="news-bento" style="display:grid;grid-template-columns:repeat(12,1fr);gap:10px;">
+
+      <!-- featured -->
+      <div class="card reveal" style="grid-column:span 8;min-height:340px;
+           display:flex;flex-direction:column;justify-content:flex-end;
+           position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;
+          background:linear-gradient(135deg,rgba(0,67,51,0.5),rgba(137,206,110,0.07));z-index:0;"></div>
+        <div style="position:absolute;inset:0;
+          background:linear-gradient(to top,rgba(2,12,7,0.95) 28%,rgba(2,12,7,0.15) 100%);z-index:1;"></div>
+        <!-- decorative number -->
+        <div aria-hidden="true" style="position:absolute;right:-10px;top:20px;z-index:1;
+          font-family:'Fraunces',serif;font-size:120px;font-weight:900;
+          color:rgba(137,206,110,0.06);line-height:1;pointer-events:none;">AI</div>
+        <div style="position:relative;z-index:2;padding:36px;">
+          <span style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;
+                       color:var(--lime);font-weight:700;">Science &amp; Technology</span>
+          <h3 class="f-serif" style="font-size:clamp(1.4rem,2.8vw,2.1rem);font-weight:300;
+               color:var(--cream);margin:10px 0;line-height:1.2;max-width:520px;">
+            Deepfake songs are exploding. This tool shuts them down.
+          </h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.55;max-width:460px;">
+            Binghamton researchers co-developed a tool that prevents musical artists' voices from being AI-cloned.
+          </p>
+          <div style="display:flex;align-items:center;gap:18px;margin-top:22px;">
+            <span style="font-size:11px;color:var(--muted);">Mar 4, 2025</span>
+            <a href="https://www.binghamton.edu/news/story/6094/deepfake-songs-are-exploding-this-tool-shuts-them-down"
+              target="_blank" style="font-size:11px;color:var(--lime);text-decoration:none;
+              font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- side stack -->
+      <div style="grid-column:span 4;display:flex;flex-direction:column;gap:10px;">
+        <div class="card reveal d1" style="flex:1;padding:26px;">
+          <span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+                       color:var(--lime);font-weight:700;">Health</span>
+          <h3 class="f-serif" style="font-size:1.1rem;font-weight:400;color:var(--cream);
+               margin:9px 0 7px;line-height:1.25;">
+            Research could reframe understanding of Alzheimer's
+          </h3>
+          <p style="font-size:12px;color:var(--muted);line-height:1.55;">
+            Prof. Wei Qiang's chemistry lab work may change fundamental ideas about how Alzheimer's works.
+          </p>
+          <div style="margin-top:14px;font-size:10px;color:var(--muted);">Mar 6, 2025</div>
+        </div>
+        <div class="card reveal d2" style="flex:1;padding:26px;">
+          <span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+                       color:var(--lime);font-weight:700;">Campus News</span>
+          <h3 class="f-serif" style="font-size:1.1rem;font-weight:400;color:var(--cream);
+               margin:9px 0 7px;line-height:1.25;">
+            Bartle Library showcases data through art
+          </h3>
+          <p style="font-size:12px;color:var(--muted);line-height:1.55;">
+            Third-floor exhibit shares library data through an immersive artistic installation.
+          </p>
+          <div style="margin-top:14px;font-size:10px;color:var(--muted);">Mar 11, 2025</div>
+        </div>
+      </div>
+
+      <!-- bottom row -->
+      <div class="card reveal d1" style="grid-column:span 4;padding:26px;">
+        <span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+                     color:var(--lime);font-weight:700;">Health</span>
+        <h3 class="f-serif" style="font-size:1.1rem;font-weight:400;color:var(--cream);
+             margin:9px 0 7px;line-height:1.25;">
+          Want to handle stress better? Start with breakfast, sleep, and exercise
+        </h3>
+        <p style="font-size:12px;color:var(--muted);line-height:1.55;">
+          New Binghamton research shows how daily habits build psychological flexibility.
+        </p>
+        <div style="margin-top:14px;font-size:10px;color:var(--muted);">Mar 17, 2025</div>
+      </div>
+
+      <div class="card reveal d2" style="grid-column:span 4;padding:26px;">
+        <span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+                     color:var(--lime);font-weight:700;">Arts &amp; Culture</span>
+        <h3 class="f-serif" style="font-size:1.1rem;font-weight:400;color:var(--cream);
+             margin:9px 0 7px;line-height:1.25;">
+          Art Museum expands accessibility through 3D technology
+        </h3>
+        <p style="font-size:12px;color:var(--muted);line-height:1.55;">
+          Fabrication Lab partnership creates tactile models of artwork visitors can touch and explore.
+        </p>
+        <div style="margin-top:14px;font-size:10px;color:var(--muted);">Mar 10, 2025</div>
+      </div>
+
+      <div class="card reveal d3" style="grid-column:span 4;padding:26px;">
+        <span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+                     color:var(--lime);font-weight:700;">In the World</span>
+        <h3 class="f-serif" style="font-size:1.1rem;font-weight:400;color:var(--cream);
+             margin:9px 0 7px;line-height:1.25;">
+          Alumna promotes human rights on behalf of the European Union
+        </h3>
+        <p style="font-size:12px;color:var(--muted);line-height:1.55;">
+          Ali Cain '16 receives the BOLD 10 Under 10 Award for her EU Delegation work.
+        </p>
+        <div style="margin-top:14px;font-size:10px;color:var(--muted);">Mar 9, 2025</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════ CAMPUS LIFE CTA ═════════════════════ -->
+<section id="campus" style="padding:40px 24px 120px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="bezel reveal">
+      <div class="bezel-core" style="padding:72px 60px;display:flex;align-items:center;
+           justify-content:space-between;flex-wrap:wrap;gap:48px;position:relative;overflow:hidden;">
+        <!-- orb -->
+        <div class="orb" style="width:440px;height:440px;background:rgba(137,206,110,0.055);
+                                 right:-80px;top:-100px;position:absolute;"></div>
+        <!-- large text bg -->
+        <div aria-hidden="true" style="position:absolute;right:32px;bottom:-48px;
+          font-family:'Fraunces',serif;font-size:220px;font-weight:900;
+          color:rgba(137,206,110,0.03);line-height:1;pointer-events:none;">Bing</div>
+
+        <div style="position:relative;z-index:1;max-width:580px;">
+          <div class="eyebrow" style="margin-bottom:18px;"><span class="dot"></span>Life at Binghamton</div>
+          <h2 class="f-serif" style="font-size:clamp(2rem,4.2vw,3.6rem);font-weight:300;
+               line-height:1.03;letter-spacing:-0.025em;margin-bottom:18px;">
+            400+ clubs. Division I sports.<br>
+            <em style="color:var(--lime);">A campus built for life.</em>
+          </h2>
+          <p style="font-size:15px;color:var(--muted);line-height:1.72;font-weight:300;max-width:480px;">
+            Located in New York's Southern Tier, Binghamton's 930-acre campus includes
+            nature preserves, state-of-the-art research facilities, and one of the most vibrant
+            student communities in the Northeast.
+          </p>
+        </div>
+
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:13px;">
+          <a href="#" class="btn btn-lime" style="min-width:210px;justify-content:center;">
+            Explore Campus Life <span class="btn-icon">↗</span>
+          </a>
+          <a href="#" class="btn btn-ghost" style="min-width:210px;justify-content:center;">
+            Virtual Tour
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════ FOOTER ══════════════════════════════ -->
+<footer style="border-top:1px solid var(--border);padding:64px 24px 40px;">
+  <div style="max-width:1200px;margin:0 auto;">
+
+    <div class="four-col" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;margin-bottom:60px;">
+
+      <!-- brand -->
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+          <div style="width:34px;height:34px;background:var(--lime);border-radius:8px;
+                      display:flex;align-items:center;justify-content:center;">
+            <span class="f-serif" style="font-size:16px;font-weight:800;color:var(--bg);">B</span>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--cream);">Binghamton University</div>
+            <div style="font-size:10px;color:var(--muted);">State University of New York</div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:22px;">
+          4400 Vestal Parkway East<br>
+          Binghamton, NY 13902<br>
+          (607) 777-2000<br>
+          info@binghamton.edu
+        </p>
+        <div style="display:flex;gap:9px;">
+          <a href="#" class="social-btn">in</a>
+          <a href="#" class="social-btn">𝕏</a>
+          <a href="#" class="social-btn">ig</a>
+          <a href="#" class="social-btn">▶</a>
+        </div>
+      </div>
+
+      <!-- col 2 -->
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;
+                    color:var(--lime);margin-bottom:18px;">Academics</div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <a href="#" class="ft-link">Programs</a>
+          <a href="#" class="ft-link">Graduate School</a>
+          <a href="#" class="ft-link">Online Learning</a>
+          <a href="#" class="ft-link">Research Centers</a>
+          <a href="#" class="ft-link">Bartle Library</a>
+        </div>
+      </div>
+
+      <!-- col 3 -->
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;
+                    color:var(--lime);margin-bottom:18px;">Admissions</div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <a href="#" class="ft-link">Undergraduate</a>
+          <a href="#" class="ft-link">Graduate</a>
+          <a href="#" class="ft-link">International</a>
+          <a href="#" class="ft-link">Transfer Students</a>
+          <a href="#" class="ft-link">Financial Aid</a>
+        </div>
+      </div>
+
+      <!-- col 4 -->
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;
+                    color:var(--lime);margin-bottom:18px;">Campus</div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <a href="#" class="ft-link">Student Life</a>
+          <a href="#" class="ft-link">Athletics</a>
+          <a href="#" class="ft-link">Housing &amp; Dining</a>
+          <a href="#" class="ft-link">Health Services</a>
+          <a href="#" class="ft-link">Alumni Network</a>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule">
+    <div style="display:flex;align-items:center;justify-content:space-between;
+                margin-top:28px;flex-wrap:wrap;gap:14px;">
+      <span style="font-size:11px;color:var(--dimmer);">
+        © 2026 Binghamton University, State University of New York. All rights reserved.
+      </span>
+      <div style="display:flex;gap:22px;">
+        <a href="#" class="ft-link" style="font-size:11px;">Privacy Policy</a>
+        <a href="#" class="ft-link" style="font-size:11px;">Accessibility</a>
+        <a href="#" class="ft-link" style="font-size:11px;">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- social + footer link styles -->
+<style>
+  .social-btn {
+    width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--border-2);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--lime);font-size:11px;font-weight:700;text-decoration:none;
+    transition:all 0.35s cubic-bezier(0.32,0.72,0,1);
+  }
+  .social-btn:hover { background:var(--lime-sm); transform:translateY(-2px); }
+
+  .ft-link {
+    font-size:12px;color:var(--muted);text-decoration:none;
+    transition:color 0.3s ease;
+  }
+  .ft-link:hover { color:var(--cream); }
+</style>
+
+
+<!-- ═══════════════════════════════ JS ══════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ── Cursor glow ────────────────────────────────────── */
+  const glow = document.getElementById('cursor-glow');
+  let gx = -500, gy = -500;
+  document.addEventListener('mousemove', e => { gx = e.clientX; gy = e.clientY; });
+  function animGlow() {
+    glow.style.left = gx + 'px';
+    glow.style.top  = gy + 'px';
+    requestAnimationFrame(animGlow);
+  }
+  animGlow();
+
+  /* ── Theme toggle ──────────────────────────────────── */
+  const html         = document.documentElement;
+  const themeToggle  = document.getElementById('themeToggle');
+  const savedTheme   = localStorage.getItem('bing-theme') || 'dark';
+  if (savedTheme === 'light') html.setAttribute('data-theme', 'light');
+
+  themeToggle.addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    if (isLight) {
+      html.removeAttribute('data-theme');
+      localStorage.setItem('bing-theme', 'dark');
+    } else {
+      html.setAttribute('data-theme', 'light');
+      localStorage.setItem('bing-theme', 'light');
+    }
+  });
+
+  /* ── Hamburger / menu ───────────────────────────────── */
+  const menuBtn  = document.getElementById('menuBtn');
+  const mobMenu  = document.getElementById('mobMenu');
+  const hl1      = document.getElementById('hl1');
+  const hl2      = document.getElementById('hl2');
+  let isOpen = false;
+
+  function openMenu() {
+    isOpen = true;
+    mobMenu.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    hl1.style.transform = 'translateY(3.5px) rotate(45deg)';
+    hl2.style.transform = 'translateY(-3.5px) rotate(-45deg)';
+  }
+
+  window.closeMenu = function () {
+    isOpen = false;
+    mobMenu.classList.remove('open');
+    document.body.style.overflow = '';
+    hl1.style.transform = '';
+    hl2.style.transform = '';
+  };
+
+  menuBtn.addEventListener('click', () => isOpen ? closeMenu() : openMenu());
+  mobMenu.addEventListener('click', e => { if (e.target === mobMenu) closeMenu(); });
+
+  /* ── Scroll reveals via IntersectionObserver ────────── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+
+  revealEls.forEach(el => io.observe(el));
+
+  /* Trigger above-fold elements immediately */
+  requestAnimationFrame(() => {
+    revealEls.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight) {
+        el.classList.add('in');
+        io.unobserve(el);
+      }
+    });
+  });
+
+  /* ── Magnetic-press on btns ─────────────────────────── */
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('pointerdown', () => {
+      btn.style.transform = 'scale(0.975)';
+    });
+    btn.addEventListener('pointerup', () => {
+      btn.style.transform = '';
+    });
+    btn.addEventListener('pointerleave', () => {
+      btn.style.transform = '';
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>
