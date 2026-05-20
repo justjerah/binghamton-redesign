@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{DECK_TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&display=swap" />
+<style>
+  :root {
+    --blue: #007bff;
+    --yellow: #ffc107;
+    --ink: #2b2b2b;
+    --ink-soft: #6b6b6b;
+    --white: #ffffff;
+    --font-primary: 'Inter', system-ui, sans-serif;
+    --font-accent: 'Cormorant Garamond', Georgia, serif;
+
+    --track-inter: -0.042em;
+    --track-cormorant: -0.049em;
+
+    --bg-gradient: linear-gradient(135deg, #b7d3ef 0%, #eef0f0 50%, #f6e4b4 100%);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: var(--font-primary); color: var(--ink); letter-spacing: var(--track-inter); }
+  body { background: var(--bg-gradient); display: grid; place-items: center; }
+
+  .stage { width: 1920px; height: 1080px; position: relative; transform-origin: center center; }
+
+  .slide { position: absolute; inset: 0; display: none; padding: 40px; }
+  .slide.active { display: block; }
+
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--white);
+    border-radius: 32px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    padding: 96px 112px;
+    overflow: hidden;
+  }
+
+  .attribution {
+    position: absolute;
+    right: 48px;
+    bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: var(--track-inter);
+  }
+  .attribution img {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+
+  .eyebrow {
+    font-family: var(--font-primary);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  h1 { font-family: var(--font-primary); font-weight: 700; font-size: 120px; line-height: 1.02; letter-spacing: var(--track-inter); margin: 0; }
+  h2 { font-family: var(--font-primary); font-weight: 700; font-size: 76px; line-height: 1.08; letter-spacing: var(--track-inter); margin: 0; }
+  h3 { font-family: var(--font-primary); font-weight: 600; font-size: 40px; line-height: 1.15; letter-spacing: var(--track-inter); margin: 0; }
+  p, li { font-family: var(--font-primary); font-weight: 300; font-size: 26px; line-height: 1.5; color: var(--ink); letter-spacing: var(--track-inter); }
+
+  .accent {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: var(--track-cormorant);
+  }
+
+  /* ---------- Slide 1 — Title ---------- */
+  .slide-title .card { display: flex; flex-direction: column; justify-content: space-between; }
+  .slide-title .title-main { margin-top: 64px; max-width: 1600px; }
+  .slide-title h1 { font-size: 156px; line-height: 0.98; }
+  .slide-title .title-footer {
+    display: flex; align-items: baseline; gap: 14px;
+    font-size: 20px; font-weight: 500;
+    color: var(--ink-soft);
+    letter-spacing: var(--track-inter);
+  }
+  .slide-title .title-footer .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-soft); transform: translateY(-4px); }
+
+  /* ---------- Slide 2 — Definition ---------- */
+  .slide-def .card { display: flex; flex-direction: column; justify-content: center; }
+  .slide-def .eyebrow { margin-bottom: 40px; }
+  .slide-def h1 { font-size: 96px; max-width: 1560px; }
+  .slide-def .sub { font-size: 30px; color: var(--ink-soft); margin-top: 56px; max-width: 1200px; }
+
+  /* ---------- Slide 3 — Pull quote ---------- */
+  .slide-quote .card {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(0,123,255,0.06), transparent 60%),
+      radial-gradient(ellipse at 85% 90%, rgba(255,193,7,0.10), transparent 60%),
+      var(--white);
+  }
+  .slide-quote .eyebrow { margin-bottom: 56px; color: var(--ink-soft); }
+  .slide-quote blockquote {
+    font-family: var(--font-accent);
+    font-style: italic; font-weight: 500;
+    font-size: 136px; line-height: 1.06;
+    letter-spacing: var(--track-cormorant);
+    margin: 0; max-width: 1520px; color: var(--ink);
+  }
+  .slide-quote .attrib { margin-top: 72px; font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+
+  /* ---------- Slide 4 — Comparison ---------- */
+  .slide-compare .card { display: flex; flex-direction: column; }
+  .slide-compare header { margin-bottom: 64px; }
+  .slide-compare h2 { max-width: 1500px; }
+  .slide-compare h2 .accent { color: var(--ink); }
+  .slide-compare .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; flex: 1; }
+  .slide-compare .col {
+    border-radius: 28px;
+    padding: 56px 56px 48px;
+    display: flex; flex-direction: column; gap: 28px;
+    border: 1px solid rgba(0,0,0,0.06);
+    background: #fafbfc;
+  }
+  .slide-compare .col.bug   { border-top: 8px solid var(--blue); }
+  .slide-compare .col.muse  { border-top: 8px solid var(--yellow); }
+  .slide-compare .col .tag {
+    font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .slide-compare .col.bug .tag  { color: var(--blue); }
+  .slide-compare .col.muse .tag { color: #b8860b; }
+  .slide-compare .col h3 { font-size: 52px; line-height: 1.05; }
+  .slide-compare .col ul { padding-left: 0; list-style: none; margin: 8px 0 0; display: flex; flex-direction: column; gap: 18px; }
+  .slide-compare .col li { display: flex; gap: 18px; align-items: flex-start; font-size: 34px; font-weight: 400; line-height: 1.25; }
+  .slide-compare .col li::before {
+    content: ""; flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%;
+    margin-top: 18px; background: var(--ink);
+  }
+  .slide-compare .col.bug li::before { background: var(--blue); }
+  .slide-compare .col.muse li::before { background: var(--yellow); }
+  .slide-compare .kicker { margin-top: auto; font-size: 28px; color: var(--ink-soft); letter-spacing: var(--track-inter); }
+  .slide-compare .kicker .accent { font-size: 34px; color: var(--ink); }
+
+  /* ---------- Slide 5 — Steps ---------- */
+  .slide-steps .card { display: flex; flex-direction: column; }
+  .slide-steps header { margin-bottom: 64px; }
+  .slide-steps h2 { max-width: 1500px; }
+  .slide-steps .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; flex: 1; }
+  .slide-steps .step {
+    padding: 44px 40px;
+    display: flex; flex-direction: column; gap: 20px;
+    border-radius: 28px;
+    background: #fafbfc;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .slide-steps .step .num {
+    font-family: var(--font-accent);
+    font-style: italic; font-weight: 500;
+    font-size: 72px; line-height: 1;
+    letter-spacing: var(--track-cormorant);
+    color: var(--blue);
+  }
+  .slide-steps .step h3 { font-size: 34px; }
+  .slide-steps .step p { font-size: 22px; }
+  .slide-steps .step .ex {
+    margin-top: auto;
+    font-family: var(--font-accent);
+    font-style: italic; font-weight: 400;
+    font-size: 24px; letter-spacing: var(--track-cormorant);
+    color: var(--ink-soft); line-height: 1.4;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    padding-top: 20px;
+  }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: fixed; left: 50%; bottom: 18px;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px;
+    font-family: var(--font-primary); font-size: 13px;
+    color: var(--ink-soft);
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(8px);
+    border-radius: 999px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: opacity 0.25s ease;
+    z-index: 10;
+    user-select: none;
+  }
+  .nav.hidden { opacity: 0; pointer-events: none; }
+  .nav button {
+    all: unset; cursor: pointer;
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 50%; color: var(--ink);
+  }
+  .nav .count { font-variant-numeric: tabular-nums; font-weight: 500; letter-spacing: 0.06em; min-width: 44px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- ========== SLIDE 1 — Title ========== -->
+  <section class="slide slide-title active">
+    <div class="card">
+      <div class="eyebrow">{{TOPIC_LABEL}}</div>
+      <div class="title-main">
+        <h1>{{TITLE_WITH_ACCENT}}</h1>
+      </div>
+      <div class="title-footer">
+        <span>Jerah Reeves</span>
+        <span class="dot"></span>
+        <span data-date></span>
+      </div>
+      <div class="attribution">
+        <img src="headshot.png" alt="" />
+        <span>@jerahreeves</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SLIDE 2 — Definition / single big idea ========== -->
+  <section class="slide slide-def">
+    <div class="card">
+      <div class="eyebrow">{{EYEBROW}}</div>
+      <h1>{{HEADLINE_WITH_ACCENT}}</h1>
+      <p class="sub">{{SUBTEXT_OPTIONAL}}</p>
+      <div class="attribution">
+        <img src="headshot.png" alt="" />
+        <span>@jerahreeves</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SLIDE 3 — Pull quote ========== -->
+  <section class="slide slide-quote">
+    <div class="card">
+      <div class="eyebrow">{{EYEBROW}}</div>
+      <blockquote>
+        {{QUOTE_LINE_1}}<br />
+        {{QUOTE_LINE_2}}
+      </blockquote>
+      <div class="attrib">— {{ATTRIBUTION_OR_CONTEXT}}</div>
+      <div class="attribution">
+        <img src="headshot.png" alt="" />
+        <span>@jerahreeves</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SLIDE 4 — Two-column comparison ========== -->
+  <section class="slide slide-compare">
+    <div class="card">
+      <header>
+        <div class="eyebrow">{{EYEBROW}}</div>
+        <h2>{{HEADLINE_WITH_ACCENT}}</h2>
+      </header>
+      <div class="cols">
+        <div class="col bug">
+          <div class="tag">{{LEFT_TAG}}</div>
+          <h3>{{LEFT_TITLE}}</h3>
+          <ul>
+            <li>{{LEFT_BULLET_1}}</li>
+            <li>{{LEFT_BULLET_2}}</li>
+            <li>{{LEFT_BULLET_3}}</li>
+          </ul>
+          <div class="kicker"><span class="accent">{{LEFT_KICKER}}</span></div>
+        </div>
+        <div class="col muse">
+          <div class="tag">{{RIGHT_TAG}}</div>
+          <h3>{{RIGHT_TITLE}}</h3>
+          <ul>
+            <li>{{RIGHT_BULLET_1}}</li>
+            <li>{{RIGHT_BULLET_2}}</li>
+            <li>{{RIGHT_BULLET_3}}</li>
+          </ul>
+          <div class="kicker"><span class="accent">{{RIGHT_KICKER}}</span></div>
+        </div>
+      </div>
+      <div class="attribution">
+        <img src="headshot.png" alt="" />
+        <span>@jerahreeves</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SLIDE 5 — Three steps ========== -->
+  <section class="slide slide-steps">
+    <div class="card">
+      <header>
+        <div class="eyebrow">{{EYEBROW}}</div>
+        <h2>{{HEADLINE_WITH_ACCENT}}</h2>
+      </header>
+      <div class="steps">
+        <div class="step">
+          <div class="num">01</div>
+          <h3>{{STEP_1_TITLE}}</h3>
+          <p>{{STEP_1_BODY}}</p>
+          <div class="ex">&ldquo;{{STEP_1_EXAMPLE}}&rdquo;</div>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <h3>{{STEP_2_TITLE}}</h3>
+          <p>{{STEP_2_BODY}}</p>
+          <div class="ex">&ldquo;{{STEP_2_EXAMPLE}}&rdquo;</div>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <h3>{{STEP_3_TITLE}}</h3>
+          <p>{{STEP_3_BODY}}</p>
+          <div class="ex">&ldquo;{{STEP_3_EXAMPLE}}&rdquo;</div>
+        </div>
+      </div>
+      <div class="attribution">
+        <img src="headshot.png" alt="" />
+        <span>@jerahreeves</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav" id="nav">
+  <button id="prev" title="Previous (←)" aria-label="Previous">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="count" id="count">1 / 5</div>
+  <button id="next" title="Next (→ or Space)" aria-label="Next">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <button id="fs" title="Fullscreen (F)" aria-label="Fullscreen">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+  </button>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  const count = document.getElementById('count');
+  const nav = document.getElementById('nav');
+  let idx = 0;
+
+  // Auto-fill date/term. Override via window.DECK_TERM = "March 2026" | "none"
+  (function setDate(explicit) {
+    const el = document.querySelector('[data-date]');
+    if (!el) return;
+    if (explicit === 'none') { el.remove(); return; }
+    if (explicit) { el.textContent = explicit; return; }
+    const d = new Date();
+    const m = d.getMonth();
+    const season =
+      (m === 11 || m <= 1) ? 'Winter' :
+      (m >= 2 && m <= 4)   ? 'Spring' :
+      (m >= 5 && m <= 7)   ? 'Summer' : 'Fall';
+    const year = (m === 11) ? d.getFullYear() + 1 : d.getFullYear();
+    el.textContent = `${season} ${year}`;
+  })(window.DECK_TERM);
+
+  function show(i) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, n) => s.classList.toggle('active', n === idx));
+    count.textContent = `${idx + 1} / ${slides.length}`;
+  }
+
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  document.getElementById('prev').onclick = () => show(idx - 1);
+  document.getElementById('next').onclick = () => show(idx + 1);
+  document.getElementById('fs').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') { document.getElementById('fs').click(); }
+  });
+
+  let idleTimer;
+  function wake() {
+    nav.classList.remove('hidden');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => nav.classList.add('hidden'), 2500);
+  }
+  window.addEventListener('mousemove', wake);
+  window.addEventListener('keydown', wake);
+  wake();
+
+  document.body.setAttribute('tabindex', '0');
+  document.body.focus();
+  stage.addEventListener('click', () => document.body.focus());
+</script>
+
+</body>
+</html>

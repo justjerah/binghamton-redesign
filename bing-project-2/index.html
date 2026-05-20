@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-view="mobile">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BingBot — MGMT-111</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;0,9..144,400;1,9..144,300&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.0.3"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ═══ TOKENS ═══════════════════════════════════════════════════════════ */
+    :root {
+      --bg:          #020c07;
+      --bg-2:        #04110a;
+      --bg-3:        #081910;
+      --bg-4:        #0d2218;
+      --lime:        #89CE6E;
+      --lime-xs:     rgba(137,206,110,0.06);
+      --lime-sm:     rgba(137,206,110,0.11);
+      --lime-md:     rgba(137,206,110,0.22);
+      --lime-glow:   rgba(137,206,110,0.09);
+      --lime-glow-2: rgba(137,206,110,0.04);
+      --cream:       #EDE8DC;
+      --cream-2:     #C4BFB3;
+      --muted:       #5E6E5E;
+      --border:      rgba(137,206,110,0.10);
+      --border-2:    rgba(137,206,110,0.20);
+      --border-3:    rgba(137,206,110,0.32);
+      --hdr:         58px;
+      --nav:         70px;
+      --sb:          264px;
+      --ease:        cubic-bezier(0.32,0.72,0,1);
+      --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
+      --s-graded:    #89CE6E;
+      --s-submitted: #5BA4F5;
+      --s-due:       #F5A623;
+      --s-upcoming:  #6B7A6B;
+      --s-over:      #E84B4B;
+    }
+
+    [data-theme="light"] {
+      --bg:          #F2EDE3;
+      --bg-2:        #EAE4DA;
+      --bg-3:        #FDFAF5;
+      --bg-4:        #EDE8DE;
+      --lime:        #005A43;
+      --lime-xs:     rgba(0,90,67,0.055);
+      --lime-sm:     rgba(0,90,67,0.10);
+      --lime-md:     rgba(0,90,67,0.18);
+      --lime-glow:   rgba(0,90,67,0.06);
+      --lime-glow-2: rgba(0,90,67,0.03);
+      --cream:       #1A2B20;
+      --cream-2:     #3D5246;
+      --muted:       #718072;
+      --border:      rgba(0,90,67,0.10);
+      --border-2:    rgba(0,90,67,0.18);
+      --border-3:    rgba(0,90,67,0.28);
+      --s-graded:    #007541;
+      --s-over:      #C0392B;
+    }
+
+    /* ═══ BASE ══════════════════════════════════════════════════════════════ */
+    html { scroll-behavior: smooth; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    /* Grain overlay — fixed, pointer-events-none, GPU-safe */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 300;
+      pointer-events: none; opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    /* Ambient mesh glow — behind everything */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 22%, rgba(137,206,110,0.07) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(137,206,110,0.05) 0%, transparent 48%);
+      transition: opacity 0.5s var(--ease);
+    }
+    [data-theme="light"] body::before {
+      background:
+        radial-gradient(ellipse at 18% 22%, rgba(0,90,67,0.06) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(0,90,67,0.04) 0%, transparent 48%);
+    }
+
+    /* ═══ MOBILE APP SHELL ══════════════════════════════════════════════════ */
+    #app {
+      position: relative;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 1;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    #hdr {
+      position: fixed; top: 0; left: 50%; z-index: 60;
+      transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      height: var(--hdr);
+      background: rgba(2,12,7,0.84);
+      backdrop-filter: blur(32px) saturate(1.4);
+      -webkit-backdrop-filter: blur(32px) saturate(1.4);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 0 rgba(137,206,110,0.05), 0 8px 24px rgba(0,0,0,0.28);
+      display: flex; align-items: center;
+      padding: 0 14px; gap: 10px;
+    }
+    [data-theme="light"] #hdr {
+      background: rgba(242,237,227,0.88);
+      box-shadow: 0 1px 0 rgba(0,90,67,0.06), 0 4px 16px rgba(0,20,10,0.08);
+    }
+
+    .hdr-logo { display: flex; align-items: center; gap: 7px; text-decoration: none; flex-shrink: 0; }
+
+    .bb-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--lime);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: var(--bg); font-weight: 700;
+      flex-shrink: 0;
+      animation: mark-pulse 3.2s ease-in-out infinite;
+      box-shadow: 0 0 0 0 var(--lime-sm);
+    }
+    @keyframes mark-pulse {
+      0%,100% { box-shadow: 0 0 0 0 var(--lime-sm); }
+      50%      { box-shadow: 0 0 0 6px rgba(137,206,110,0); }
+    }
+    [data-theme="light"] .bb-mark { color: #FDFAF5; }
+
+    .hdr-wordmark {
+      font-size: 13.5px; font-weight: 700; color: var(--cream); letter-spacing: 0.01em;
+    }
+
+    .hdr-course {
+      flex: 1;
+      font-size: 10.5px; font-weight: 500;
+      color: var(--muted); letter-spacing: 0.06em;
+      text-align: center; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+
+    .hdr-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    /* ── View switcher (hidden on real mobile) ──────────────────────────── */
+    .view-sw {
+      display: none; /* shown via media query */
+      align-items: center;
+      background: var(--lime-xs);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 3px;
+      gap: 1px;
+      position: relative;
+    }
+    .vsw-opt {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 9999px;
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      background: none; border: none; cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: color 0.3s var(--ease);
+      position: relative; z-index: 1;
+      white-space: nowrap;
+    }
+    .vsw-opt i { font-size: 13px; }
+    .vsw-opt.active { color: var(--bg); }
+    .vsw-knob {
+      position: absolute; top: 3px; left: 3px;
+      height: calc(100% - 6px);
+      background: var(--lime);
+      border-radius: 9999px;
+      transition: left 0.38s var(--ease), width 0.38s var(--ease);
+      pointer-events: none;
+      z-index: 0;
+    }
+    [data-theme="light"] .vsw-opt.active { color: #FDFAF5; }
+
+    /* ── Theme pill ──────────────────────────────────────────────────────── */
+    .theme-pill {
+      position: relative; display: flex; align-items: center;
+      width: 48px; height: 24px; border-radius: 9999px;
+      background: var(--lime-xs); border: 1px solid var(--border-2);
+      cursor: pointer; padding: 0; flex-shrink: 0;
+    }
+    .theme-pill .t-icon { flex: 1; text-align: center; font-size: 9px; z-index: 1; position: relative; pointer-events: none; }
+    .theme-knob {
+      position: absolute; left: 2px; top: 2px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--lime);
+      pointer-events: none;
+    }
+    [data-theme="light"] .theme-knob { left: 28px; }
+
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--lime-sm); border: 1.5px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--lime); flex-shrink: 0;
+    }
+
+    /* ── Sidebar (desktop only) ──────────────────────────────────────────── */
+    #sidebar {
+      display: none; /* shown in desktop mode */
+      flex-direction: column;
+      width: var(--sb);
+      background: rgba(4,17,10,0.92);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-right: 1px solid var(--border);
+      padding: 20px 12px;
+      gap: 4px;
+    }
+    [data-theme="light"] #sidebar {
+      background: rgba(234,228,218,0.92);
+    }
+
+    .sb-section-label {
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--muted);
+      padding: 14px 10px 7px;
+    }
+
+    .sb-tab {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      background: none; border: none; cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      width: 100%; text-align: left;
+      transition: color 0.28s var(--ease), background 0.28s var(--ease);
+      position: relative;
+    }
+    .sb-tab i { font-size: 18px; flex-shrink: 0; }
+    .sb-tab span { flex: 1; }
+    .sb-tab .sb-badge {
+      background: var(--s-over); color: #fff;
+      border-radius: 9999px; padding: 1px 6px;
+      font-size: 9px; font-weight: 700;
+      min-width: 16px; text-align: center;
+    }
+    .sb-tab:hover { color: var(--cream-2); background: var(--lime-xs); }
+    .sb-tab.active {
+      color: var(--lime);
+      background: var(--lime-xs);
+      border: 1px solid var(--border);
+    }
+    .sb-tab.active i { color: var(--lime); }
+
+    .sb-spacer { flex: 1; }
+
+    /* BingBot CTA in sidebar */
+    .sb-bb {
+      margin: 0; display: flex; align-items: center; gap: 11px;
+      background: var(--lime-xs); border: 1px solid var(--lime-md);
+      border-radius: 14px; padding: 13px 14px;
+      cursor: pointer; width: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: all 0.35s var(--ease);
+      box-shadow: 0 0 24px var(--lime-glow-2);
+    }
+    .sb-bb:hover {
+      background: var(--lime-sm); border-color: var(--border-2);
+      box-shadow: 0 0 32px var(--lime-glow);
+    }
+    .sb-bb-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--lime);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: var(--bg); font-weight: 700;
+      flex-shrink: 0; animation: mark-pulse 3.2s ease-in-out infinite;
+    }
+    [data-theme="light"] .sb-bb-icon { color: #FDFAF5; }
+    .sb-bb-name { font-size: 13px; font-weight: 700; color: var(--lime); display: block; }
+    .sb-bb-sub  { font-size: 10px; color: var(--muted); display: block; margin-top: 1px; }
+    .sb-bb-arr  { font-size: 16px; color: var(--muted); margin-left: auto; flex-shrink: 0; }
+
+    /* ── Pages ───────────────────────────────────────────────────────────── */
+    #main {
+      position: fixed;
+      top: var(--hdr); bottom: var(--nav);
+      left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      overflow: hidden;
+    }
+
+    .page {
+      position: absolute; inset: 0;
+      overflow-y: auto; overflow-x: hidden;
+      padding: 22px 16px 14px;
+      opacity: 0; pointer-events: none;
+      transform: translateX(14px);
+      transition: opacity 0.38s var(--ease), transform 0.38s var(--ease);
+      -webkit-overflow-scrolling: touch;
+    }
+    .page.active { opacity: 1; pointer-events: all; transform: translateX(0); }
+    .page.exit   { transform: translateX(-14px); }
+
+    /* ── Bottom Nav ──────────────────────────────────────────────────────── */
+    #bnav {
+      position: fixed; bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      height: var(--nav);
+      background: rgba(4,17,10,0.92);
+      backdrop-filter: blur(32px) saturate(1.3);
+      -webkit-backdrop-filter: blur(32px) saturate(1.3);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -1px 0 rgba(137,206,110,0.05), 0 -8px 24px rgba(0,0,0,0.2);
+      display: flex; align-items: center;
+      padding: 0 6px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 60;
+    }
+    [data-theme="light"] #bnav {
+      background: rgba(234,228,218,0.94);
+      box-shadow: 0 -1px 0 rgba(0,90,67,0.06), 0 -4px 12px rgba(0,20,10,0.06);
+    }
+
+    .ntab {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+      background: none; border: none; cursor: pointer;
+      padding: 8px 4px; border-radius: 12px;
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: color 0.3s var(--ease), background 0.3s var(--ease);
+    }
+    .ntab i    { font-size: 20px; }
+    .ntab span { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
+    .ntab.active { color: var(--lime); }
+
+    #bb-fab {
+      flex: 1.25; display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+      background: var(--lime); border: none; cursor: pointer;
+      padding: 9px 10px; border-radius: 15px; margin: 7px 5px;
+      color: var(--bg);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      box-shadow: 0 4px 16px rgba(137,206,110,0.25);
+      transition: background 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    }
+    #bb-fab:active { transform: scale(0.95); box-shadow: 0 2px 8px rgba(137,206,110,0.15); }
+    #bb-fab i    { font-size: 18px; }
+    #bb-fab span { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+    [data-theme="light"] #bb-fab { color: #FDFAF5; }
+
+    /* ═══ SHARED COMPONENTS ═════════════════════════════════════════════════ */
+
+    /* Card — base */
+    .card {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 1.125rem;
+      box-shadow: 0 1px 0 rgba(137,206,110,0.04), inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+    [data-theme="light"] .card {
+      box-shadow: 0 1px 3px rgba(0,20,10,0.06), inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+    .card:active { transform: scale(0.988); }
+
+    /* Double-bezel shell (Doppelrand) */
+    .bezel {
+      background: var(--lime-xs);
+      border: 1px solid var(--border);
+      padding: 2.5px;
+      border-radius: 1.5rem;
+      box-shadow: 0 0 28px var(--lime-glow-2);
+    }
+    .bezel-core {
+      background: var(--bg-3);
+      border-radius: calc(1.5rem - 2.5px);
+      box-shadow: inset 0 1px 1px rgba(137,206,110,0.06), inset 0 -1px 0 rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    [data-theme="light"] .bezel-core {
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), inset 0 -1px 0 rgba(0,0,0,0.04);
+    }
+
+    /* Eyebrow tag */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--lime-xs); border: 1px solid var(--border-2);
+      border-radius: 9999px; padding: 4px 11px;
+      font-size: 9px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--lime);
+    }
+    .eyebrow .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--lime); flex-shrink: 0; }
+
+    /* Section label */
+    .sec-label {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+
+    /* Page header */
+    .pg-hdr    { margin-bottom: 20px; }
+    .pg-title  { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 300; letter-spacing: -0.025em; color: var(--cream); line-height: 1.05; margin-bottom: 3px; }
+    .pg-sub    { font-size: 12px; color: var(--muted); }
+
+    /* Pill button */
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      border-radius: 9999px; padding: 9px 18px;
+      font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: none; text-decoration: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .pill-lime  { background: var(--lime); color: var(--bg); box-shadow: 0 3px 12px rgba(137,206,110,0.22); }
+    .pill-lime:active { transform: scale(0.97); }
+    .pill-ghost {
+      background: var(--lime-xs); border: 1px solid var(--border-2);
+      color: var(--cream-2);
+    }
+    .pill-ghost:hover { background: var(--lime-sm); }
+    .pill-ghost:active { transform: scale(0.97); }
+    [data-theme="light"] .pill-lime { color: #FDFAF5; }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0; transform: translateY(18px);
+      transition: opacity 0.72s var(--ease), transform 0.72s var(--ease);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.06s; } .d2 { transition-delay: 0.12s; }
+    .d3 { transition-delay: 0.18s; } .d4 { transition-delay: 0.24s; }
+    .d5 { transition-delay: 0.30s; } .d6 { transition-delay: 0.36s; }
+
+    /* ═══ BINGBOT INSIGHT CARD (Double-Bezel) ══════════════════════════════ */
+    .bb-insight {
+      /* Outer shell */
+      background: linear-gradient(135deg, rgba(137,206,110,0.10) 0%, rgba(137,206,110,0.04) 100%);
+      border: 1px solid var(--lime-md);
+      padding: 2.5px;
+      border-radius: 1.5rem;
+      box-shadow:
+        0 0 48px var(--lime-glow),
+        0 0 12px var(--lime-glow-2),
+        inset 0 1px 0 rgba(137,206,110,0.18);
+    }
+    .bb-insight-core {
+      /* Inner core */
+      background: var(--bg-2);
+      border-radius: calc(1.5rem - 2.5px);
+      padding: 15px 16px;
+      box-shadow: inset 0 1px 1px rgba(137,206,110,0.08);
+    }
+    [data-theme="light"] .bb-insight {
+      background: linear-gradient(135deg, rgba(0,90,67,0.08) 0%, rgba(0,90,67,0.03) 100%);
+    }
+    [data-theme="light"] .bb-insight-core {
+      background: rgba(253,250,245,0.9);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.8);
+    }
+
+    .bb-insight-hdr {
+      display: flex; align-items: center; gap: 9px; margin-bottom: 10px;
+    }
+    .bb-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--lime);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--bg); font-weight: 700;
+      flex-shrink: 0;
+      animation: bb-glow 2.8s ease-in-out infinite;
+    }
+    [data-theme="light"] .bb-dot { color: #020c07; }
+    @keyframes bb-glow {
+      0%,100% { box-shadow: 0 0 0 0 var(--lime-sm); }
+      50%      { box-shadow: 0 0 0 7px rgba(137,206,110,0); }
+    }
+    .bb-dot-sm { width: 22px; height: 22px; font-size: 9px; }
+    .bb-insight-label {
+      font-size: 10.5px; font-weight: 700; color: var(--lime);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .bb-insight-text {
+      font-size: 13px; color: var(--cream-2); line-height: 1.65;
+      font-weight: 300;
+    }
+    .bb-insight-text strong { font-weight: 600; color: var(--cream); }
+    .b-lime { color: var(--lime); font-weight: 600; }
+
+    /* ═══ HOME PAGE ═════════════════════════════════════════════════════════ */
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card  { padding: 15px; }
+    .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .stat-ring  { display: flex; align-items: center; gap: 12px; }
+    .stat-ring svg { flex-shrink: 0; }
+    .ring-num   { font-family: 'Fraunces', serif; font-size: 1.65rem; font-weight: 300; color: var(--cream); line-height: 1; }
+    .ring-sub   { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .week-num   { font-family: 'Fraunces', serif; font-size: 1.65rem; font-weight: 300; color: var(--cream); line-height: 1; }
+    .week-track { height: 4px; background: var(--lime-sm); border-radius: 2px; margin-top: 11px; overflow: hidden; }
+    .week-fill  { height: 100%; background: var(--lime); border-radius: 2px; width: 0%; transition: width 1.2s var(--ease); }
+
+    /* Announcement card */
+    .ann-card    { padding: 15px; cursor: pointer; }
+    .ann-meta    { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+    .ann-from    { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+    .ann-title   { font-size: 14px; font-weight: 600; color: var(--cream); margin-bottom: 5px; line-height: 1.3; }
+    .ann-body    { font-size: 12px; color: var(--muted); line-height: 1.65; font-weight: 300; }
+    .ann-body strong { color: var(--cream-2); font-weight: 600; }
+    .ann-divider { height: 1px; background: var(--border); }
+    .u-dot   { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .u-red   { background: var(--s-over); box-shadow: 0 0 6px rgba(232,75,75,0.5); }
+    .u-amber { background: var(--s-due); box-shadow: 0 0 6px rgba(245,166,35,0.4); }
+    .u-lime  { background: var(--lime); }
+
+    /* Week strip */
+    .week-strip  { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .week-strip::-webkit-scrollbar { display: none; }
+    .week-chip {
+      flex-shrink: 0; background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: 9999px; padding: 9px 14px;
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 500; color: var(--cream-2); white-space: nowrap;
+    }
+    .week-chip.urgent { border-color: rgba(232,75,75,0.35); background: rgba(232,75,75,0.055); color: var(--cream); }
+    .week-chip.due    { border-color: rgba(245,166,35,0.35); background: rgba(245,166,35,0.055); }
+    .week-chip i      { font-size: 14px; color: var(--muted); }
+    .week-chip.urgent i { color: var(--s-over); }
+    .week-chip.due    i { color: var(--s-due); }
+
+    /* ═══ ASSIGNMENTS PAGE ══════════════════════════════════════════════════ */
+
+    .prog-wrap  { padding: 15px; margin-bottom: 12px; }
+    .prog-top   { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .prog-label { font-size: 12px; font-weight: 600; color: var(--cream-2); }
+    .prog-frac  { font-size: 12px; color: var(--muted); }
+    .prog-track { height: 5px; background: var(--lime-sm); border-radius: 3px; overflow: hidden; }
+    .prog-fill  { height: 100%; background: var(--lime); border-radius: 3px;
+      box-shadow: 0 0 8px rgba(137,206,110,0.35);
+      transition: width 1.2s var(--ease); }
+
+    /* Filter chips */
+    .chips { display: flex; gap: 7px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; padding: 7px 14px; border-radius: 9999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      background: var(--lime-xs); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer;
+      transition: all 0.28s var(--ease);
+    }
+    .chip.active { background: var(--lime-sm); border-color: var(--border-2); color: var(--lime); }
+
+    /* Assignment card */
+    .asgn { margin-bottom: 9px; cursor: pointer; overflow: hidden; }
+    .asgn-inner {
+      padding: 14px 14px 13px 0;
+      display: flex; gap: 0; align-items: flex-start;
+    }
+    .asgn-stripe {
+      width: 3px; flex-shrink: 0; align-self: stretch;
+      border-radius: 3px; margin: 0 13px 0 1px;
+    }
+    .asgn-body { flex: 1; min-width: 0; }
+    .asgn-top  { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .asgn-name { font-size: 13px; font-weight: 600; color: var(--cream); line-height: 1.3; flex: 1; }
+    .badge {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 9999px; padding: 3px 9px;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+    }
+    .badge-graded    { background: rgba(137,206,110,0.13); color: var(--s-graded); }
+    .badge-submitted { background: rgba(91,164,245,0.13);  color: var(--s-submitted); }
+    .badge-due       { background: rgba(245,166,35,0.13);   color: var(--s-due); }
+    .badge-upcoming  { background: rgba(107,122,107,0.12);  color: var(--s-upcoming); }
+    .badge-over      { background: rgba(232,75,75,0.12);    color: var(--s-over); }
+    [data-theme="light"] .badge-graded { background: rgba(0,90,67,0.10); color: #007541; }
+    .asgn-due  { font-size: 11px; color: var(--muted); }
+    .asgn-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; }
+    .ask-bb-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--lime-xs); border: 1px solid var(--border);
+      border-radius: 9999px; padding: 5px 11px;
+      font-size: 10px; font-weight: 700; color: var(--lime);
+      cursor: pointer; letter-spacing: 0.04em; text-transform: uppercase;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: all 0.28s var(--ease);
+    }
+    .ask-bb-btn:hover { background: var(--lime-sm); border-color: var(--border-2); }
+    .ask-bb-btn i { font-size: 12px; }
+
+    /* ═══ CONTENT PAGE ══════════════════════════════════════════════════════ */
+
+    .module { margin-bottom: 8px; }
+    .module-hdr {
+      display: flex; align-items: center; gap: 11px;
+      padding: 14px 15px; cursor: pointer;
+      border-radius: 1.125rem;
+      transition: background 0.28s var(--ease);
+    }
+    .module-hdr:active { background: var(--bg-4); }
+    .module.open .module-hdr { border-radius: 1.125rem 1.125rem 0 0; }
+    .mod-num {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--lime-xs); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 700; color: var(--lime); flex-shrink: 0;
+    }
+    .module.active-mod .mod-num { background: var(--lime); color: var(--bg); border-color: var(--lime); }
+    [data-theme="light"] .module.active-mod .mod-num { color: #FDFAF5; }
+    .mod-info     { flex: 1; min-width: 0; }
+    .mod-title    { font-size: 13px; font-weight: 600; color: var(--cream); line-height: 1.3; }
+    .mod-count    { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .mod-chevron  { color: var(--muted); font-size: 16px; flex-shrink: 0; }
+    .module.open .mod-chevron { transform: rotate(180deg); }
+
+    .module-body {
+      max-height: 0; overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 1.125rem 1.125rem;
+    }
+    .module.open .module-body { max-height: 700px; }
+    .module-body-inner { padding: 8px 12px 12px; }
+    .mod-sec-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 10px 3px 7px; }
+
+    .content-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; border-radius: 10px; cursor: pointer;
+      transition: background 0.28s var(--ease);
+    }
+    .content-item:hover { background: var(--bg-4); }
+    .ci-icon {
+      width: 33px; height: 33px; border-radius: 9px;
+      background: var(--lime-xs); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; color: var(--lime); flex-shrink: 0;
+    }
+    .ci-icon.warn { background: rgba(245,166,35,0.08); border-color: rgba(245,166,35,0.22); color: var(--s-due); }
+    .ci-info  { flex: 1; min-width: 0; }
+    .ci-name  { font-size: 12px; font-weight: 500; color: var(--cream); line-height: 1.3; }
+    .ci-type  { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .ci-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .ci-check   { color: var(--lime); font-size: 15px; }
+    .summ-btn {
+      background: var(--lime-xs); border: 1px solid var(--border);
+      border-radius: 9999px; padding: 4px 10px;
+      font-size: 10px; font-weight: 700; color: var(--lime);
+      cursor: pointer; letter-spacing: 0.04em;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      white-space: nowrap;
+      transition: all 0.28s var(--ease);
+    }
+    .summ-btn:hover { background: var(--lime-sm); border-color: var(--border-2); }
+
+    /* ═══ BINGBOT BOTTOM SHEET / PANEL ════════════════════════════════════ */
+    #bb-backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.42s var(--ease);
+    }
+    #bb-backdrop.open { opacity: 1; pointer-events: all; }
+    [data-theme="light"] #bb-backdrop { background: rgba(10,20,14,0.38); }
+
+    #bb-sheet {
+      position: fixed; bottom: 0;
+      left: 50%; transform: translateX(-50%) translateY(100%);
+      width: 100%; max-width: 480px; z-index: 80;
+      height: 88dvh;
+      background: var(--bg-2);
+      border: 1px solid var(--border); border-bottom: none;
+      border-radius: 1.875rem 1.875rem 0 0;
+      box-shadow: 0 -8px 48px rgba(0,0,0,0.4);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    #bb-sheet.open { transform: translateX(-50%) translateY(0); }
+
+    .bb-handle-wrap { padding: 12px 0 6px; display: flex; justify-content: center; flex-shrink: 0; }
+    .bb-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--border-2); }
+
+    .bb-sheet-hdr {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 18px 14px; flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .bb-avatar-lg {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--lime);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; color: var(--bg); font-weight: 700; flex-shrink: 0;
+      animation: bb-glow 2.8s ease-in-out infinite;
+    }
+    [data-theme="light"] .bb-avatar-lg { color: #020c07; }
+    .bb-sheet-title { font-size: 15px; font-weight: 700; color: var(--cream); }
+    .bb-sheet-sub   { font-size: 11px; color: var(--muted); }
+    .bb-close {
+      margin-left: auto; background: var(--lime-xs); border: 1px solid var(--border);
+      border-radius: 50%; width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--muted); font-size: 16px;
+      transition: all 0.28s var(--ease);
+    }
+    .bb-close:hover { color: var(--cream); background: var(--lime-sm); border-color: var(--border-2); }
+
+    .bb-prompts-wrap {
+      padding: 12px 16px; flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .bb-prompts-label { font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
+    .bb-prompts { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .bb-prompts::-webkit-scrollbar { display: none; }
+    .bb-prompt {
+      flex-shrink: 0; background: var(--lime-xs); border: 1px solid var(--border-2);
+      border-radius: 9999px; padding: 7px 13px;
+      font-size: 12px; font-weight: 600; color: var(--lime);
+      cursor: pointer; white-space: nowrap;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: all 0.28s var(--ease);
+    }
+    .bb-prompt:hover { background: var(--lime-sm); border-color: var(--border-3); }
+
+    #bb-messages {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chat-row      { display: flex; gap: 8px; align-items: flex-end; }
+    .chat-row.user { flex-direction: row-reverse; }
+    .chat-av {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--lime); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: var(--bg); margin-bottom: 2px;
+    }
+    [data-theme="light"] .chat-av { color: #020c07; }
+    .bubble {
+      max-width: 78%; padding: 11px 14px; border-radius: 16px;
+      font-size: 13px; line-height: 1.65; font-weight: 400;
+    }
+    .bubble.bot  {
+      background: var(--bg-3); border: 1px solid var(--border);
+      color: var(--cream); border-bottom-left-radius: 4px;
+    }
+    .bubble.user {
+      background: var(--lime-sm); border: 1px solid var(--border-2);
+      color: var(--cream); border-bottom-right-radius: 4px;
+    }
+    .bubble strong { font-weight: 700; color: var(--cream); }
+
+    .typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--muted);
+      animation: tdot 1.2s ease-in-out infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes tdot {
+      0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+      30%          { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .bb-input-wrap {
+      padding: 12px 14px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex; gap: 9px; align-items: center; flex-shrink: 0;
+    }
+    .bb-input {
+      flex: 1; background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: 9999px; padding: 10px 16px;
+      font-size: 13px; color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.28s var(--ease);
+    }
+    .bb-input::placeholder { color: var(--muted); }
+    .bb-input:focus { border-color: var(--border-2); }
+    .bb-send {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--lime); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: var(--bg); flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(137,206,110,0.25);
+      transition: all 0.28s var(--ease);
+    }
+    .bb-send:active { transform: scale(0.92); }
+    [data-theme="light"] .bb-send { color: #020c07; }
+
+    .page-end { height: 18px; }
+
+    /* Desktop outer background (mobile app centered) */
+    @media (min-width: 481px) {
+      body { background: #010a05; }
+      [data-theme="light"] body { background: #D9D3CA; }
+    }
+
+    /* Show view switcher on large screens */
+    @media (min-width: 768px) {
+      .view-sw { display: flex; }
+    }
+
+    /* ═══ DESKTOP MODE ══════════════════════════════════════════════════════
+       All rules scoped to [data-view="desktop"] for clean separation.
+       ══════════════════════════════════════════════════════════════════════ */
+
+    [data-view="desktop"] html,
+    [data-view="desktop"] body {
+      height: auto;
+      overflow: auto;
+    }
+
+    [data-view="desktop"] body {
+      background: var(--bg);
+    }
+    [data-view="desktop"] body::before {
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(137,206,110,0.09) 0%, transparent 55%),
+        radial-gradient(ellipse at 88% 80%, rgba(137,206,110,0.06) 0%, transparent 48%);
+    }
+    [data-theme="light"][data-view="desktop"] body {
+      background: var(--bg);
+    }
+    [data-theme="light"][data-view="desktop"] body::before {
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(0,90,67,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 88% 80%, rgba(0,90,67,0.05) 0%, transparent 48%);
+    }
+
+    [data-view="desktop"] #app {
+      max-width: 100%;
+      height: auto;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: var(--sb) 1fr;
+      grid-template-rows: var(--hdr) 1fr;
+    }
+
+    [data-view="desktop"] #hdr {
+      position: sticky;
+      top: 0; left: 0;
+      transform: none;
+      max-width: 100%;
+      width: 100%;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      z-index: 50;
+      border-radius: 0;
+      backdrop-filter: blur(28px) saturate(1.4);
+      -webkit-backdrop-filter: blur(28px) saturate(1.4);
+    }
+
+    [data-view="desktop"] #sidebar {
+      display: flex;
+      grid-column: 1;
+      grid-row: 2;
+      position: sticky;
+      top: var(--hdr);
+      height: calc(100dvh - var(--hdr));
+      overflow-y: auto;
+      z-index: 30;
+      border-right: 1px solid var(--border);
+    }
+
+    [data-view="desktop"] #main {
+      position: static;
+      top: auto; bottom: auto;
+      left: auto; transform: none;
+      width: 100%; max-width: 100%;
+      overflow: visible;
+      height: auto;
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    [data-view="desktop"] .page {
+      position: static;
+      opacity: 0;
+      pointer-events: none;
+      transform: none;
+      display: none;
+      padding: 36px 48px;
+      transition: none;
+    }
+
+    [data-view="desktop"] .page.active {
+      display: block;
+      opacity: 1;
+      pointer-events: all;
+      animation: dt-page-in 0.42s var(--ease) both;
+    }
+
+    @keyframes dt-page-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    [data-view="desktop"] #bnav { display: none; }
+
+    /* Desktop BingBot — right panel */
+    [data-view="desktop"] #bb-sheet {
+      position: fixed;
+      right: 0; top: var(--hdr); bottom: 0;
+      left: auto;
+      width: 400px; max-width: 400px;
+      height: calc(100dvh - var(--hdr));
+      transform: translateX(100%);
+      border-radius: 0;
+      border-left: 1px solid var(--border);
+      border-bottom: none;
+      border-right: none;
+      border-top: none;
+    }
+    [data-view="desktop"] #bb-sheet.open {
+      transform: translateX(0);
+    }
+
+    /* Desktop home layout — 2-column bento */
+    [data-view="desktop"] .home-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+      align-items: start;
+    }
+    [data-view="desktop"] .home-main { min-width: 0; }
+    [data-view="desktop"] .home-side { min-width: 0; }
+
+    [data-view="desktop"] .stats-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    [data-view="desktop"] .pg-title {
+      font-size: 2.6rem;
+    }
+
+    [data-view="desktop"] .week-strip {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+
+    /* Desktop assignments — wider card style */
+    [data-view="desktop"] .asgn-name  { font-size: 14px; }
+    [data-view="desktop"] .asgn-inner { padding: 16px 16px 15px 0; }
+
+    /* Desktop content — 2 col modules */
+    [data-view="desktop"] #module-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    [data-view="desktop"] .module { margin-bottom: 0; }
+
+    /* ═══ THEME TRANSITIONS ═════════════════════════════════════════════════ */
+    body, #hdr, #bnav, #bb-sheet, .card, .bezel, .bezel-core,
+    .bb-insight, .bb-insight-core, .asgn, .module-hdr, .content-item,
+    .bubble.bot, .bb-input, .badge, .chip,
+    .ask-bb-btn, .summ-btn, .bb-prompt, #sidebar, .sb-tab, .sb-bb {
+      transition-property: background-color, border-color, color, box-shadow;
+      transition-duration: 0.36s;
+      transition-timing-function: var(--ease);
+    }
+
+    /* Preserve motion transitions */
+    .reveal      { transition: opacity 0.72s var(--ease), transform 0.72s var(--ease); }
+    .theme-knob  { transition: left 0.42s var(--ease), background-color 0.36s var(--ease); }
+    #bb-sheet    { transition: transform 0.48s var(--ease); }
+    #bb-backdrop { transition: opacity 0.42s var(--ease); }
+    .mod-chevron { transition: transform 0.42s var(--ease); }
+    .module-body { transition: max-height 0.52s var(--ease); }
+    #bb-fab      { transition: background 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+    .card        { transition-property: background-color, border-color, color, box-shadow, transform; }
+    .vsw-knob    { transition: left 0.38s var(--ease), width 0.38s var(--ease); }
+    .page        { transition: opacity 0.38s var(--ease), transform 0.38s var(--ease); }
+  </style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══════ HEADER ═══════════════════════════════════════════════════════ -->
+  <header id="hdr">
+    <div class="hdr-logo">
+      <div class="bb-mark">✦</div>
+      <span class="hdr-wordmark">BingBot</span>
+    </div>
+
+    <div class="hdr-course">MGMT-111-A1 · Spring 2026</div>
+
+    <div class="hdr-right">
+      <!-- View switcher — visible on ≥ 768px -->
+      <div class="view-sw" id="viewSwitcher" role="group" aria-label="View mode">
+        <button class="vsw-opt active" data-view="mobile">
+          <i class="ph-light ph-device-mobile"></i>Mobile
+        </button>
+        <button class="vsw-opt" data-view="desktop">
+          <i class="ph-light ph-monitor"></i>Desktop
+        </button>
+        <span class="vsw-knob" id="vswKnob"></span>
+      </div>
+
+      <!-- Theme toggle -->
+      <button class="theme-pill" id="themeToggle" aria-label="Toggle theme">
+        <span class="t-icon">☾</span>
+        <span class="t-icon">☀</span>
+        <span class="theme-knob"></span>
+      </button>
+
+      <div class="avatar" aria-label="Jerah Reeves">JR</div>
+    </div>
+  </header>
+
+  <!-- ═══════ SIDEBAR (Desktop only) ══════════════════════════════════════ -->
+  <aside id="sidebar">
+    <div class="sb-section-label">Navigation</div>
+
+    <button class="sb-tab active" data-pg="home">
+      <i class="ph-light ph-house"></i>
+      <span>Home</span>
+    </button>
+    <button class="sb-tab" data-pg="assignments">
+      <i class="ph-light ph-check-square"></i>
+      <span>Assignments</span>
+      <span class="sb-badge">2</span>
+    </button>
+    <button class="sb-tab" data-pg="content">
+      <i class="ph-light ph-books"></i>
+      <span>Content</span>
+    </button>
+
+    <div class="sb-spacer"></div>
+
+    <div class="sb-section-label">Assistant</div>
+    <button class="sb-bb" onclick="openBB()">
+      <div class="sb-bb-icon">✦</div>
+      <div>
+        <span class="sb-bb-name">Ask BingBot</span>
+        <span class="sb-bb-sub">AI Study Assistant</span>
+      </div>
+      <i class="ph-light ph-arrow-up-right sb-bb-arr"></i>
+    </button>
+  </aside>
+
+  <!-- ═══════ PAGES ════════════════════════════════════════════════════════ -->
+  <main id="main">
+
+    <!-- ─── HOME ─────────────────────────────────────────────────────────── -->
+    <div class="page active" id="pg-home">
+
+      <!-- Desktop 2-col bento, mobile single col -->
+      <div class="home-grid">
+        <div class="home-main">
+
+          <!-- Greeting -->
+          <div style="margin-bottom:22px;" class="reveal">
+            <div style="font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:5px;">Tuesday, May 12, 2026</div>
+            <h1 style="font-family:'Fraunces',serif;font-size:2.2rem;font-weight:300;letter-spacing:-0.025em;color:var(--cream);line-height:1.05;">Good morning,<br><em style="color:var(--lime);">Jerah</em> ✦</h1>
+            <div style="margin-top:10px;"><span class="eyebrow"><span class="dot"></span>Spring 2026 · Week 3 of 15</span></div>
+          </div>
+
+          <!-- BingBot insight — double bezel -->
+          <div class="bb-insight reveal d1" style="margin-bottom:16px;">
+            <div class="bb-insight-core">
+              <div class="bb-insight-hdr">
+                <div class="bb-dot">✦</div>
+                <span class="bb-insight-label">BingBot · Now</span>
+              </div>
+              <p class="bb-insight-text">
+                <strong>Quick Case Presentations are today</strong> — attendance is required per Prof. Lulaj. You're on track: <span class="b-lime">5 of 8 assignments</span> complete this semester.
+              </p>
+              <div style="display:flex;gap:8px;margin-top:13px;flex-wrap:wrap;">
+                <button class="pill-ghost pill-btn" style="font-size:11px;padding:6px 14px;" onclick="openBB('What\'s due this week?')">What's due?</button>
+                <button class="pill-ghost pill-btn" style="font-size:11px;padding:6px 14px;" onclick="openBB('Summarize Week 3')">Summarize Week 3</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Announcements -->
+          <div class="reveal d3">
+            <div class="sec-label">Announcements</div>
+            <div class="bezel">
+              <div class="bezel-core">
+                <div class="ann-card">
+                  <div class="ann-meta">
+                    <div class="u-dot u-red"></div>
+                    <span class="ann-from">Jerah Reeves · Apr 28</span>
+                  </div>
+                  <div class="ann-title">Quick Case Presentations Today</div>
+                  <div class="ann-body">Good morning everyone, Quick case presentations will take place during class today. <strong>I will be taking attendance</strong> — everyone is expected to be present to support your classmates. See you soon!</div>
+                </div>
+                <div class="ann-divider"></div>
+                <div class="ann-card">
+                  <div class="ann-meta">
+                    <div class="u-dot u-amber"></div>
+                    <span class="ann-from">Michael Lulaj · Apr 27</span>
+                  </div>
+                  <div class="ann-title">Excel Exam &amp; Office Hours</div>
+                  <div class="ann-body">Hi all! A reminder about the upcoming Excel exam and available office hours. Please review the posted study materials in Week 3 content before the exam.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /home-main -->
+
+        <div class="home-side">
+
+          <!-- Progress stats -->
+          <div class="stats-row reveal d2" style="margin-bottom:16px;">
+            <div class="card stat-card">
+              <div class="stat-label">Assignments</div>
+              <div class="stat-ring">
+                <svg width="54" height="54" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--lime)" stroke-opacity="0.15" stroke-width="5"/>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--lime)" stroke-width="5"
+                    stroke-dasharray="163.4" stroke-dashoffset="61.3" stroke-linecap="round"
+                    transform="rotate(-90 32 32)"
+                    style="filter:drop-shadow(0 0 4px rgba(137,206,110,0.35))"/>
+                </svg>
+                <div>
+                  <div class="ring-num">5/8</div>
+                  <div class="ring-sub">Complete</div>
+                </div>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Course Progress</div>
+              <div class="week-num">Wk 3</div>
+              <div class="ring-sub" style="margin-top:2px;">of 15 weeks</div>
+              <div class="week-track"><div class="week-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- This week strip -->
+          <div class="reveal d4">
+            <div class="sec-label">This Week</div>
+            <div class="week-strip">
+              <div class="week-chip urgent"><i class="ph-light ph-presentation-chart"></i>Cases · Today</div>
+              <div class="week-chip due"><i class="ph-light ph-file-text"></i>Essay · Tonight</div>
+              <div class="week-chip"><i class="ph-light ph-exam"></i>Finals · May 11–14</div>
+              <div class="week-chip"><i class="ph-light ph-graduation-cap"></i>Commencement · May 15</div>
+            </div>
+          </div>
+
+        </div><!-- /home-side -->
+      </div><!-- /home-grid -->
+
+      <div class="page-end"></div>
+    </div><!-- /home -->
+
+    <!-- ─── ASSIGNMENTS ────────────────────────────────────────────────── -->
+    <div class="page" id="pg-assignments">
+
+      <div class="pg-hdr reveal">
+        <div class="pg-title">Assignments</div>
+        <div class="pg-sub">MGMT-111-A1 · Spring 2026</div>
+      </div>
+
+      <div class="card prog-wrap reveal d1" style="margin-bottom:14px;">
+        <div class="prog-top">
+          <span class="prog-label">Overall Completion</span>
+          <span class="prog-frac">5 of 8</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:62.5%;"></div></div>
+      </div>
+
+      <!-- BingBot nudge -->
+      <div class="bb-insight reveal d2" style="margin-bottom:16px;">
+        <div class="bb-insight-core">
+          <div class="bb-insight-hdr">
+            <div class="bb-dot bb-dot-sm">✦</div>
+            <span class="bb-insight-label">BingBot</span>
+          </div>
+          <p class="bb-insight-text" style="font-size:12.5px;">You have <span class="b-lime">2 items due this week</span>. The Peer Review was due May 10 — submit ASAP. Your Reflection Essay is due tonight at 11:59 PM.</p>
+        </div>
+      </div>
+
+      <!-- Filter chips -->
+      <div class="chips reveal d2">
+        <div class="chip active" data-filter="all">All</div>
+        <div class="chip" data-filter="due">Due Soon</div>
+        <div class="chip" data-filter="submitted">Submitted</div>
+        <div class="chip" data-filter="graded">Graded</div>
+      </div>
+
+      <!-- Assignment cards -->
+      <div id="asgn-list">
+
+        <div class="card asgn reveal d3" data-status="due">
+          <div class="asgn-inner">
+            <div class="asgn-stripe" style="background:var(--s-due);"></div>
+            <div class="asgn-body">
+              <div class="asgn-top">
+                <div class="asgn-name">Course Reflection Essay</div>
+                <span class="badge badge-due">Due Tonight</span>
+              </div>
+              <div class="asgn-due">Due May 12, 2026 · 11:59 PM</div>
+              <div class="asgn-foot">
+                <span style="font-size:11px;color:var(--muted);">Not yet submitted</span>
+                <button class="ask-bb-btn" onclick="openBB('Help me with the Course Reflection Essay')"><i class="ph-light ph-sparkle"></i>Ask BingBot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card asgn reveal d3" data-status="due">
+          <div class="asgn-inner">
+            <div class="asgn-stripe" style="background:var(--s-over);"></div>
+            <div class="asgn-body">
+              <div class="asgn-top">
+                <div class="asgn-name">Case Competition Peer Review</div>
+                <span class="badge badge-over">Overdue</span>
+              </div>
+              <div class="asgn-due">Was due May 10, 2026 · 11:59 PM</div>
+              <div class="asgn-foot">
+                <span style="font-size:11px;color:var(--s-over);">Not submitted</span>
+                <button class="ask-bb-btn" onclick="openBB('Explain the case competition rubric')"><i class="ph-light ph-sparkle"></i>Ask BingBot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card asgn reveal d4" data-status="submitted">
+          <div class="asgn-inner">
+            <div class="asgn-stripe" style="background:var(--s-submitted);"></div>
+            <div class="asgn-body">
+              <div class="asgn-top">
+                <div class="asgn-name">Group Project Final Submission</div>
+                <span class="badge badge-submitted">Submitted</span>
+              </div>
+              <div class="asgn-due">Due May 8, 2026 · 11:59 PM</div>
+              <div class="asgn-foot">
+                <span style="font-size:11px;color:var(--muted);">Awaiting grade</span>
+                <button class="ask-bb-btn" onclick="openBB('What\'s due this week?')"><i class="ph-light ph-sparkle"></i>Ask BingBot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card asgn reveal d4" data-status="graded">
+          <div class="asgn-inner">
+            <div class="asgn-stripe" style="background:var(--s-graded);"></div>
+            <div class="asgn-body">
+              <div class="asgn-top">
+                <div class="asgn-name">Student Selected Case Competition</div>
+                <span class="badge badge-graded"><i class="ph-light ph-check"></i>Graded</span>
+              </div>
+              <div class="asgn-due">Due Apr 14, 2026</div>
+              <div class="asgn-foot">
+                <span style="font-size:11px;color:var(--muted);">17/24 class submitted</span>
+                <button class="ask-bb-btn" onclick="openBB('Explain the case competition rubric')"><i class="ph-light ph-sparkle"></i>Ask BingBot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card asgn reveal d5" data-status="graded">
+          <div class="asgn-inner">
+            <div class="asgn-stripe" style="background:var(--s-graded);"></div>
+            <div class="asgn-body">
+              <div class="asgn-top">
+                <div class="asgn-name">SOM Career Services Approved Resume</div>
+                <span class="badge badge-graded"><i class="ph-light ph-check"></i>Graded</span>
+              </div>
+              <div class="asgn-due">Due Mar 13, 2026</div>
+              <div class="asgn-foot">
+                <span style="font-size:11px;color:var(--muted);">20/24 class submitted</span>
+                <button class="ask-bb-btn" onclick="openBB('Help me with the Course Reflection Essay')"><i class="ph-light ph-sparkle"></i>Ask BingBot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card asgn reveal d5" data-status="graded">
+          <div class="asgn-inner">
+            <div class="asgn-stripe" style="background:var(--s-graded);"></div>
+            <div class="asgn-body">
+              <div class="asgn-top">
+                <div class="asgn-name">Completed LinkedIn Profile</div>
+                <span class="badge badge-graded"><i class="ph-light ph-check"></i>Graded</span>
+              </div>
+              <div class="asgn-due">Due Feb 20, 2026</div>
+              <div class="asgn-foot">
+                <span style="font-size:11px;color:var(--muted);">22/24 class submitted</span>
+                <button class="ask-bb-btn" onclick="openBB('What\'s due this week?')"><i class="ph-light ph-sparkle"></i>Ask BingBot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card asgn reveal d6" data-status="graded">
+          <div class="asgn-inner">
+            <div class="asgn-stripe" style="background:var(--s-graded);"></div>
+            <div class="asgn-body">
+              <div class="asgn-top">
+                <div class="asgn-name">Attendance: SOM Employer Networking Night</div>
+                <span class="badge badge-graded"><i class="ph-light ph-check"></i>Graded</span>
+              </div>
+              <div class="asgn-due">Due Feb 6, 2026</div>
+              <div class="asgn-foot">
+                <span style="font-size:11px;color:var(--muted);">24/24 submitted</span>
+                <button class="ask-bb-btn" onclick="openBB('What\'s due this week?')"><i class="ph-light ph-sparkle"></i>Ask BingBot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /asgn-list -->
+      <div class="page-end"></div>
+    </div><!-- /assignments -->
+
+    <!-- ─── CONTENT ────────────────────────────────────────────────────── -->
+    <div class="page" id="pg-content">
+
+      <div class="pg-hdr reveal">
+        <div class="pg-title">Content</div>
+        <div class="pg-sub">57 items · MGMT-111-A1</div>
+      </div>
+
+      <div class="bb-insight reveal d1" style="margin-bottom:18px;">
+        <div class="bb-insight-core">
+          <div class="bb-insight-hdr">
+            <div class="bb-dot bb-dot-sm">✦</div>
+            <span class="bb-insight-label">BingBot</span>
+          </div>
+          <p class="bb-insight-text" style="font-size:12.5px;">You're on <span class="b-lime">Week 3</span>. One PDF in this module is unread. Want me to summarize it?</p>
+        </div>
+      </div>
+
+      <div id="module-list">
+
+        <div class="card module reveal d2">
+          <div class="module-hdr">
+            <div class="mod-num">CR</div>
+            <div class="mod-info">
+              <div class="mod-title">Course Resources</div>
+              <div class="mod-count">2 items</div>
+            </div>
+            <i class="ph-light ph-caret-down mod-chevron"></i>
+          </div>
+          <div class="module-body">
+            <div class="module-body-inner">
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-file-pdf"></i></div>
+                <div class="ci-info">
+                  <div class="ci-name">Course Syllabus Spring 2026</div>
+                  <div class="ci-type">PDF document</div>
+                </div>
+                <div class="ci-actions">
+                  <i class="ph-light ph-check-circle ci-check"></i>
+                  <button class="summ-btn" onclick="openBB('Summarize Course Syllabus Spring 2026')">✦ Summarize</button>
+                </div>
+              </div>
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-file-doc"></i></div>
+                <div class="ci-info">
+                  <div class="ci-name">Grading Rubric Overview</div>
+                  <div class="ci-type">Document</div>
+                </div>
+                <div class="ci-actions">
+                  <i class="ph-light ph-check-circle ci-check"></i>
+                  <button class="summ-btn" onclick="openBB('Explain the case competition rubric')">✦ Summarize</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card module reveal d2">
+          <div class="module-hdr">
+            <div class="mod-num" style="font-size:10px;">W1</div>
+            <div class="mod-info">
+              <div class="mod-title">WK 1: Course Overview</div>
+              <div class="mod-count">1 item</div>
+            </div>
+            <i class="ph-light ph-caret-down mod-chevron"></i>
+          </div>
+          <div class="module-body">
+            <div class="module-body-inner">
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-presentation-chart"></i></div>
+                <div class="ci-info">
+                  <div class="ci-name">Introduction to Decision Making</div>
+                  <div class="ci-type">Lecture slides</div>
+                </div>
+                <div class="ci-actions">
+                  <i class="ph-light ph-check-circle ci-check"></i>
+                  <button class="summ-btn" onclick="openBB('Summarize Week 3')">✦ Summarize</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card module reveal d3">
+          <div class="module-hdr">
+            <div class="mod-num" style="font-size:10px;">W2</div>
+            <div class="mod-info">
+              <div class="mod-title">WK 2: DFC + Career Services</div>
+              <div class="mod-count">3 items</div>
+            </div>
+            <i class="ph-light ph-caret-down mod-chevron"></i>
+          </div>
+          <div class="module-body">
+            <div class="module-body-inner">
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-file-pdf"></i></div>
+                <div class="ci-info"><div class="ci-name">Decision Frameworks Overview</div><div class="ci-type">PDF document</div></div>
+                <div class="ci-actions"><i class="ph-light ph-check-circle ci-check"></i><button class="summ-btn" onclick="openBB('Summarize Week 3')">✦ Summarize</button></div>
+              </div>
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-briefcase"></i></div>
+                <div class="ci-info"><div class="ci-name">Career Services Resources</div><div class="ci-type">External link</div></div>
+                <div class="ci-actions"><i class="ph-light ph-check-circle ci-check"></i></div>
+              </div>
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-video"></i></div>
+                <div class="ci-info"><div class="ci-name">Resume Workshop Recording</div><div class="ci-type">Video · 24 min</div></div>
+                <div class="ci-actions"><i class="ph-light ph-check-circle ci-check"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WK 3 — active module, open by default -->
+        <div class="card module active-mod open reveal d3" id="mod-wk3">
+          <div class="module-hdr">
+            <div class="mod-num" style="font-size:10px;">W3</div>
+            <div class="mod-info">
+              <div class="mod-title">WK 3: Management &amp; Org Structure</div>
+              <div class="mod-count">5 items · <span style="color:var(--lime);">1 unread</span></div>
+            </div>
+            <i class="ph-light ph-caret-down mod-chevron"></i>
+          </div>
+          <div class="module-body">
+            <div class="module-body-inner">
+              <div class="mod-sec-label">Lecture Materials</div>
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-file-pdf"></i></div>
+                <div class="ci-info">
+                  <div class="ci-name">Organizational Design and Structures</div>
+                  <div class="ci-type">PDF document</div>
+                </div>
+                <div class="ci-actions">
+                  <i class="ph-light ph-check-circle ci-check"></i>
+                  <button class="summ-btn" onclick="openBB('Summarize Week 3')">✦ Summarize</button>
+                </div>
+              </div>
+              <div class="content-item">
+                <div class="ci-icon warn"><i class="ph-light ph-file-pdf"></i></div>
+                <div class="ci-info">
+                  <div class="ci-name">_Management &amp; Organizational Structure</div>
+                  <div class="ci-type">PDF document · <span style="color:var(--s-due);">Unread</span></div>
+                </div>
+                <div class="ci-actions">
+                  <button class="summ-btn" onclick="openBB('Summarize Week 3')">✦ Summarize</button>
+                </div>
+              </div>
+              <div class="mod-sec-label" style="padding-top:12px;">Alternative</div>
+              <div class="content-item">
+                <div class="ci-icon"><i class="ph-light ph-article"></i></div>
+                <div class="ci-info">
+                  <div class="ci-name">Case Study: Amazon Organizational Structure</div>
+                  <div class="ci-type">Reading</div>
+                </div>
+                <div class="ci-actions">
+                  <i class="ph-light ph-check-circle ci-check"></i>
+                  <button class="summ-btn" onclick="openBB('Summarize Week 3')">✦ Summarize</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /module-list -->
+      <div class="page-end"></div>
+    </div><!-- /content -->
+
+  </main>
+
+  <!-- ═══════ BINGBOT SHEET ═════════════════════════════════════════════════ -->
+  <div id="bb-backdrop"></div>
+  <div id="bb-sheet">
+    <div class="bb-handle-wrap"><div class="bb-handle"></div></div>
+
+    <div class="bb-sheet-hdr">
+      <div class="bb-avatar-lg">✦</div>
+      <div>
+        <div class="bb-sheet-title">BingBot</div>
+        <div class="bb-sheet-sub">AI Study Assistant · MGMT-111</div>
+      </div>
+      <button class="bb-close" id="bb-close-btn"><i class="ph-light ph-x"></i></button>
+    </div>
+
+    <div class="bb-prompts-wrap">
+      <div class="bb-prompts-label">Suggested</div>
+      <div class="bb-prompts">
+        <button class="bb-prompt" data-prompt="What's due this week?">What's due this week?</button>
+        <button class="bb-prompt" data-prompt="Summarize Week 3">Summarize Week 3</button>
+        <button class="bb-prompt" data-prompt="Quiz me on org structures">Quiz me 🧠</button>
+        <button class="bb-prompt" data-prompt="Explain the case competition rubric">Case rubric</button>
+      </div>
+    </div>
+
+    <div id="bb-messages">
+      <div class="chat-row bot">
+        <div class="chat-av">✦</div>
+        <div class="bubble bot">Hey Jerah 👋 I'm <strong>BingBot</strong>, your AI co-pilot for MGMT-111. I know your assignments, your content, and what's due. What do you need today?</div>
+      </div>
+    </div>
+
+    <div class="bb-input-wrap">
+      <input type="text" class="bb-input" id="bb-input" placeholder="Ask BingBot anything…" autocomplete="off">
+      <button class="bb-send" id="bb-send-btn"><i class="ph-light ph-paper-plane-tilt"></i></button>
+    </div>
+  </div>
+
+  <!-- ═══════ BOTTOM NAV (Mobile) ══════════════════════════════════════════ -->
+  <nav id="bnav">
+    <button class="ntab active" data-pg="home">
+      <i class="ph-light ph-house"></i>
+      <span>Home</span>
+    </button>
+    <button class="ntab" data-pg="assignments">
+      <i class="ph-light ph-check-square"></i>
+      <span>Assignments</span>
+    </button>
+    <button class="ntab" data-pg="content">
+      <i class="ph-light ph-books"></i>
+      <span>Content</span>
+    </button>
+    <button id="bb-fab">
+      <i class="ph-light ph-sparkle"></i>
+      <span>BingBot</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script>
+(function () {
+  'use strict';
+
+  const html   = document.documentElement;
+  const $      = id => document.getElementById(id);
+
+  /* ═══ THEME ══════════════════════════════════════════════════════════════ */
+  const savedTheme = localStorage.getItem('bb-theme') || 'dark';
+  if (savedTheme === 'light') html.setAttribute('data-theme', 'light');
+
+  $('themeToggle').addEventListener('click', () => {
+    const isLight = html.getAttribute('data-theme') === 'light';
+    isLight ? html.removeAttribute('data-theme') : html.setAttribute('data-theme', 'light');
+    localStorage.setItem('bb-theme', isLight ? 'dark' : 'light');
+  });
+
+  /* ═══ VIEW SWITCHER ══════════════════════════════════════════════════════ */
+  const viewSwitcher = $('viewSwitcher');
+  const vswKnob      = $('vswKnob');
+  const vswBtns      = viewSwitcher ? viewSwitcher.querySelectorAll('.vsw-opt') : [];
+
+  // Restore saved view (only on large screens)
+  let currentView = 'mobile';
+  if (window.innerWidth >= 768) {
+    currentView = localStorage.getItem('bb-view') || 'mobile';
+  }
+  applyView(currentView, false);
+
+  function applyView(view, save) {
+    currentView = view;
+    html.setAttribute('data-view', view);
+
+    // Sync switcher button states
+    vswBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
+
+    // Move knob
+    positionKnob(view);
+
+    // Toggle body/html scroll
+    if (view === 'desktop') {
+      html.style.height = 'auto';
+      html.style.overflow = 'auto';
+      document.body.style.height = 'auto';
+      document.body.style.overflow = 'auto';
+      document.body.style.overscrollBehavior = 'auto';
+    } else {
+      html.style.height = '100%';
+      html.style.overflow = 'hidden';
+      document.body.style.height = '100%';
+      document.body.style.overflow = 'hidden';
+      document.body.style.overscrollBehavior = 'none';
+    }
+
+    if (save) localStorage.setItem('bb-view', view);
+
+    // Re-trigger reveals on active page
+    setTimeout(() => {
+      const activePg = document.querySelector('.page.active');
+      if (activePg) triggerReveals(activePg);
+    }, 80);
+  }
+
+  function positionKnob(view) {
+    if (!vswKnob || !viewSwitcher) return;
+    const activeBtn = viewSwitcher.querySelector(`.vsw-opt[data-view="${view}"]`);
+    if (!activeBtn) return;
+    const sw   = viewSwitcher.getBoundingClientRect();
+    const btn  = activeBtn.getBoundingClientRect();
+    const left = btn.left - sw.left - 3; // 3px = padding
+    vswKnob.style.left  = left + 'px';
+    vswKnob.style.width = btn.width + 'px';
+  }
+
+  vswBtns.forEach(btn => {
+    btn.addEventListener('click', () => applyView(btn.dataset.view, true));
+  });
+
+  // Reposition knob on resize
+  window.addEventListener('resize', () => positionKnob(currentView), { passive: true });
+
+  /* ═══ TAB NAVIGATION ═════════════════════════════════════════════════════
+     Works for both bottom nav (.ntab) and sidebar (.sb-tab)             */
+  const pages    = document.querySelectorAll('.page');
+  const allTabs  = document.querySelectorAll('.ntab, .sb-tab[data-pg]');
+
+  function setActivePage(pgId) {
+    pages.forEach(p => p.classList.remove('active', 'exit'));
+    const target = document.getElementById('pg-' + pgId);
+    if (target) {
+      target.classList.add('active');
+      setTimeout(() => triggerReveals(target), 60);
+    }
+    allTabs.forEach(t => t.classList.toggle('active', t.dataset.pg === pgId));
+  }
+
+  allTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.pg) setActivePage(tab.dataset.pg);
+    });
+  });
+
+  /* ═══ SCROLL REVEALS ══════════════════════════════════════════════════════ */
+  function triggerReveals(container) {
+    if (!container) return;
+    container.querySelectorAll('.reveal:not(.in)').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight + 120) el.classList.add('in');
+    });
+  }
+
+  // IntersectionObserver for performance (scroll-aware reveals)
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  // Init reveals on load
+  requestAnimationFrame(() => {
+    triggerReveals(document.getElementById('pg-home'));
+    // Animate week fill bar
+    setTimeout(() => {
+      const fill = document.querySelector('.week-fill');
+      if (fill) fill.style.width = '20%';
+    }, 500);
+    // Position knob after layout
+    setTimeout(() => positionKnob(currentView), 100);
+  });
+
+  /* ═══ MODULE ACCORDION ════════════════════════════════════════════════════ */
+  document.querySelectorAll('.module-hdr').forEach(hdr => {
+    hdr.addEventListener('click', () => {
+      const mod  = hdr.closest('.module');
+      const open = mod.classList.contains('open');
+      document.querySelectorAll('.module').forEach(m => m.classList.remove('open'));
+      if (!open) mod.classList.add('open');
+    });
+  });
+
+  /* ═══ FILTER CHIPS ════════════════════════════════════════════════════════ */
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const f = chip.dataset.filter;
+      document.querySelectorAll('.asgn').forEach(card => {
+        card.style.display = (f === 'all' || card.dataset.status === f) ? '' : 'none';
+      });
+    });
+  });
+
+  /* ═══ BINGBOT PANEL ══════════════════════════════════════════════════════ */
+  const sheet    = $('bb-sheet');
+  const backdrop = $('bb-backdrop');
+  const messages = $('bb-messages');
+  const input    = $('bb-input');
+
+  window.openBB = function (prefill) {
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+    if (currentView === 'mobile') document.body.style.overflow = 'hidden';
+    if (prefill) setTimeout(() => sendMessage(prefill), 300);
+    setTimeout(() => input.focus(), 350);
+  };
+
+  function closeBB() {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('open');
+    if (currentView === 'mobile') document.body.style.overflow = '';
+  }
+
+  $('bb-close-btn').addEventListener('click', closeBB);
+  backdrop.addEventListener('click', closeBB);
+  $('bb-fab').addEventListener('click', () => openBB());
+
+  document.querySelectorAll('.bb-prompt').forEach(btn => {
+    btn.addEventListener('click', () => sendMessage(btn.dataset.prompt));
+  });
+
+  $('bb-send-btn').addEventListener('click', () => {
+    const v = input.value.trim();
+    if (v) { sendMessage(v); input.value = ''; }
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const v = input.value.trim();
+      if (v) { sendMessage(v); input.value = ''; }
+    }
+  });
+
+  /* ═══ CHAT ENGINE ════════════════════════════════════════════════════════ */
+  const RESPONSES = {
+    "What's due this week?": `📋 <strong>Your week at a glance:</strong><br><br>
+<span class="b-lime">→ Tonight (May 12)</span> — Course Reflection Essay · 11:59 PM<br>
+<span style="color:var(--s-over)">→ Overdue</span> — Case Competition Peer Review (was May 10)<br>
+<span class="b-lime">→ May 14</span> — Final Examinations begin<br><br>
+You're in good shape on 5 of 8 assignments overall. Want help drafting your reflection?`,
+
+    "Summarize Week 3": `📚 <strong>Week 3: Management & Org Structure</strong><br><br>
+<strong>Core topics:</strong><br>
+• Mechanistic vs. organic organizational structures<br>
+• Span of control & chain of command<br>
+• Centralization vs. decentralization<br>
+• Departmentalization approaches<br><br>
+You have <span style="color:var(--s-due)">1 unread PDF</span> in this module. Want me to quiz you on any of these concepts? 🎯`,
+
+    "Quiz me on org structures": `🧠 <strong>Quick knowledge check!</strong><br><br>
+A company with few management layers and wide spans of control is best described as:<br><br>
+<strong>A)</strong> Mechanistic structure<br>
+<strong>B)</strong> Organic structure<br>
+<strong>C)</strong> Functional structure<br>
+<strong>D)</strong> Bureaucratic structure<br><br>
+Reply with A, B, C, or D — I'll give you instant feedback!`,
+
+    "Explain the case competition rubric": `📊 <strong>Case Competition Rubric (MGMT-111)</strong><br><br>
+Prof. Lulaj evaluates on 4 dimensions:<br><br>
+• <strong>Problem identification</strong> (25%) — Clear articulation of the core issue<br>
+• <strong>Analysis quality</strong> (30%) — Use of course frameworks<br>
+• <strong>Solution viability</strong> (25%) — Practical recommendations<br>
+• <strong>Presentation</strong> (20%) — Delivery and clarity<br><br>
+Your submission was graded ✓ Want tips to sharpen for future cases?`,
+
+    "Help me with the Course Reflection Essay": `✍️ <strong>Course Reflection Essay Tips</strong><br><br>
+Based on MGMT-111's learning objectives, your reflection should cover:<br><br>
+• What decision-making framework resonated most with you and why<br>
+• A real situation where you applied course concepts<br>
+• How your thinking about management has evolved this semester<br><br>
+Aim for 2–3 paragraphs. Due <span style="color:var(--s-due)">tonight at 11:59 PM</span> — need a draft outline?`,
+
+    "Summarize Course Syllabus Spring 2026": `📄 <strong>MGMT-111 Syllabus Summary</strong><br><br>
+<strong>Course:</strong> Intro to Decision Making in Management<br>
+<strong>Prof:</strong> Michael Lulaj / Jerah Reeves<br>
+<strong>Credits:</strong> 3 · Spring 2026<br><br>
+<strong>Grading breakdown:</strong><br>
+• Assignments & participation — 40%<br>
+• Case competition — 30%<br>
+• Final exam — 30%<br><br>
+Want me to help prioritize what to focus on for finals? 📈`,
+  };
+
+  const FALLBACK = `Got it! I can help with assignments, summarize content, quiz you on course material, or tell you what's due. What would you like? ✦`;
+
+  function sendMessage(text) {
+    // User bubble
+    const userRow = document.createElement('div');
+    userRow.className = 'chat-row user';
+    userRow.innerHTML = `<div class="bubble user">${esc(text)}</div>`;
+    messages.appendChild(userRow);
+    scrollChat();
+
+    // Typing indicator
+    const typingRow = document.createElement('div');
+    typingRow.className = 'chat-row bot';
+    typingRow.id = 'bb-typing';
+    typingRow.innerHTML = `<div class="chat-av">✦</div><div class="bubble bot"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    messages.appendChild(typingRow);
+    scrollChat();
+
+    const delay = 900 + Math.random() * 500;
+    setTimeout(() => {
+      document.getElementById('bb-typing')?.remove();
+      const botRow = document.createElement('div');
+      botRow.className = 'chat-row bot';
+      const resp = RESPONSES[text] || FALLBACK;
+      botRow.innerHTML = `<div class="chat-av">✦</div><div class="bubble bot">${resp}</div>`;
+      messages.appendChild(botRow);
+      scrollChat();
+    }, delay);
+  }
+
+  function scrollChat() {
+    requestAnimationFrame(() => { messages.scrollTop = messages.scrollHeight; });
+  }
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+})();
+</script>
+</body>
+</html>
