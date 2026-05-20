@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes Carousel · LinkedIn/Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --PAPER:#FAFAF5;--PAPER2:#F5F4EF;--PAPER3:#EEEEE8;
+  --WARM:#E8E3DB;--PINK:#FBCBC5;--LILAC:#F0EFF8;
+  --BLUE:#007AFF;--BLUE_BG:#EBF3FF;--ORANGE:#FF8C00;
+  --INK:#1C1C1E;--INK2:#48484A;--MUTED:#8E8E93;--DIV:#C7C7CC;
+  --scale:1;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--PAPER);font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+#stage{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+#card-wrapper{position:absolute;top:50%;left:50%;transform:translateX(-50%) translateY(-50%);width:calc(1080px * var(--scale));height:calc(1350px * var(--scale))}
+#pptx-slide-root{width:1080px;height:1350px;transform-origin:top left;transform:scale(var(--scale));background:var(--PAPER);position:relative;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.14),0 8px 32px rgba(0,0,0,.08)}
+
+/* Glass pill chrome */
+.pill{
+  position:absolute;left:28px;right:28px;
+  height:74px;
+  background:rgba(252,252,250,0.78);
+  backdrop-filter:blur(28px) saturate(1.8);
+  -webkit-backdrop-filter:blur(28px) saturate(1.8);
+  border-radius:100px;
+  border:1px solid rgba(255,255,255,0.92);
+  box-shadow:0 2px 20px rgba(0,0,0,0.07),0 1px 0 rgba(255,255,255,1) inset,0 -1px 0 rgba(0,0,0,0.03) inset;
+  display:flex;align-items:center;
+  z-index:20;
+}
+.pill-top{top:26px;padding:0 28px;justify-content:space-between}
+.pill-bottom{bottom:26px;padding:0 40px;justify-content:space-between}
+
+/* Top pill internals */
+.pt-back{display:flex;align-items:center;gap:5px;color:var(--BLUE);font-size:24px;font-weight:400;user-select:none}
+.pt-right{display:flex;align-items:center;gap:26px}
+.more-ring{width:34px;height:34px;border-radius:50%;border:2px solid var(--BLUE);display:flex;align-items:center;justify-content:center;gap:3px}
+.more-dot{width:4px;height:4px;border-radius:50%;background:var(--BLUE)}
+
+/* Bottom pill — pen active badge */
+.pen-wrap{width:52px;height:52px;background:#FFF1E0;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(255,140,0,.18)}
+
+/* Content area fills entire card */
+.cc{position:absolute;inset:0;overflow:hidden}
+
+/* Typography */
+.ds{font-family:"Playfair Display","New York",Georgia,serif;font-weight:600;color:var(--INK);line-height:1.05;letter-spacing:-.028em}
+.ds em{font-style:italic;font-weight:500}
+.sz-cover{font-size:128px;letter-spacing:-.035em;line-height:.97}
+.sz-arg{font-size:100px;letter-spacing:-.03em}
+.sz-cta{font-size:148px;letter-spacing:-.035em;line-height:.95}
+.body{font-size:29px;line-height:1.58;color:var(--INK2);font-weight:500}
+.cap{font-size:19px;letter-spacing:.11em;text-transform:uppercase;color:var(--MUTED);font-weight:600}
+.law{font-size:19px;letter-spacing:.13em;text-transform:uppercase;color:var(--MUTED);font-weight:600;margin-bottom:26px}
+.rule{width:100%;height:1.5px;background:var(--WARM);margin-bottom:50px}
+
+/* Tiles — no pink */
+.tile{padding:38px 46px}
+.tile-lilac{background:var(--LILAC)}
+.tile-blue{background:var(--BLUE_BG)}
+.tile-paper3{background:var(--PAPER3)}
+.tile-ink{background:var(--INK)}
+.tile q{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:32px;line-height:1.45;color:var(--INK);quotes:none}
+.tile-ink q{color:var(--PAPER)}
+
+/* Avatar */
+.avatar-ring{width:160px;height:160px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,0.95);box-shadow:0 8px 32px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.08);background:var(--PAPER3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.avatar-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-initials{font-size:52px;font-weight:700;color:var(--INK2);font-family:-apple-system,sans-serif;letter-spacing:-.02em}
+
+/* Nav arrows */
+#np,#nn{position:fixed;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.9);width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:200;border:none;box-shadow:0 2px 16px rgba(0,0,0,.1);transition:transform .18s cubic-bezier(.23,1,.32,1),opacity .18s}
+#np{left:16px}#nn{right:16px}
+#np:hover,#nn:hover{transform:translateY(-50%) scale(1.1)}
+#np:disabled,#nn:disabled{opacity:.18;pointer-events:none}
+
+/* Dots */
+#dots{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;z-index:200}
+.dot{height:8px;border-radius:4px;background:var(--DIV);cursor:pointer;transition:width .35s cubic-bezier(.34,1.56,.64,1),background .2s}
+.dot.on{width:30px;background:var(--INK)}
+.dot:not(.on){width:8px}
+
+/* Swatches */
+#sw{position:fixed;top:14px;right:16px;display:flex;gap:7px;z-index:200}
+.sw{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:transform .15s,border-color .15s}
+.sw:hover{transform:scale(1.15)}
+.sw.on{border-color:var(--BLUE)}
+
+/* Slide enter animation */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.anim .cc>*{opacity:0;animation:fadeUp 320ms cubic-bezier(.23,1,.32,1) forwards}
+.anim .cc>*:nth-child(1){animation-delay:0ms}
+.anim .cc>*:nth-child(2){animation-delay:60ms}
+.anim .cc>*:nth-child(3){animation-delay:120ms}
+.anim .cc>*:nth-child(4){animation-delay:180ms}
+.anim .cc>*:nth-child(5){animation-delay:240ms}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="card-wrapper">
+    <div id="pptx-slide-root"></div>
+  </div>
+</div>
+
+<button id="np" aria-label="Previous">
+  <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M8 1L1 8L8 15" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<button id="nn" aria-label="Next">
+  <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M1 1L8 8L1 15" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div id="dots"></div>
+<div id="sw">
+  <div class="sw on" data-bg="#FAFAF5" style="background:#FAFAF5;border-color:#C7C7CC"></div>
+  <div class="sw" data-bg="#E8E3DB" style="background:#E8E3DB"></div>
+  <div class="sw" data-bg="#FBCBC5" style="background:#FBCBC5"></div>
+  <div class="sw" data-bg="#1C1C1E" style="background:#1C1C1E"></div>
+</div>
+
+<script>
+/* ── ICONS ── */
+const CHV = `<svg width="10" height="18" viewBox="0 0 10 18" fill="none"><path d="M9 1L1 9L9 17" stroke="#007AFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const UNDO = `<svg width="24" height="20" viewBox="0 0 24 20" fill="none"><path d="M3 7H15C19 7 22 10 22 14C22 18 19 20 15 20" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"/><path d="M3 7L7 2M3 7L7 12" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const REDO = `<svg width="24" height="20" viewBox="0 0 24 20" fill="none"><path d="M21 7H9C5 7 2 10 2 14C2 18 5 20 9 20" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"/><path d="M21 7L17 2M21 7L17 12" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SHARE = `<svg width="22" height="26" viewBox="0 0 22 26" fill="none"><path d="M11 17V3M11 3L5 9M11 3L17 9" stroke="#007AFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 19V23C1 24.1 1.9 25 3 25H19C20.1 25 21 24.1 21 23V19" stroke="#007AFF" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+const MORE = `<div class="more-ring"><div class="more-dot"></div><div class="more-dot"></div><div class="more-dot"></div></div>`;
+const CHK = `<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="2" width="22" height="22" rx="5" stroke="#48484A" stroke-width="1.9"/><path d="M7 13L11 17L19 9" stroke="#48484A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CAM = `<svg width="30" height="26" viewBox="0 0 30 26" fill="none"><rect x="1" y="5" width="28" height="20" rx="5" stroke="#48484A" stroke-width="1.9"/><circle cx="15" cy="15" r="5" stroke="#48484A" stroke-width="1.9"/><path d="M9 5L11 2H19L21 5" stroke="#48484A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PEN = `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M20 3L25 8L9 24L3 25L4 19L20 3Z" fill="#FF8C00" stroke="#FF8C00" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7L21 12" stroke="#FFF1E0" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const AA = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none"><text x="0" y="19" font-size="20" font-weight="600" font-family="-apple-system,sans-serif" fill="#48484A">Aa</text></svg>`;
+const GRID = `<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="10" y="1" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="19" y="1" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="1" y="10" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="10" y="10" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="19" y="10" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="1" y="19" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="10" y="19" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/><rect x="19" y="19" width="6" height="6" rx="1.5" stroke="#48484A" stroke-width="1.9"/></svg>`;
+
+/* ── CHROME BUILDERS ── */
+function pillTop() {
+  return `<div class="pill pill-top">
+    <div class="pt-back">${CHV}<span style="font-size:24px;color:#007AFF;font-weight:400">Notes</span></div>
+    <div class="pt-right">${UNDO}${REDO}${SHARE}${MORE}</div>
+  </div>`;
+}
+function pillBottom() {
+  return `<div class="pill pill-bottom">
+    ${CHK}${CAM}
+    <div class="pen-wrap">${PEN}</div>
+    ${AA}${GRID}
+  </div>`;
+}
+
+/* ── AVATAR ── */
+// Drop your photo as avatar.png in the same folder to replace the initials
+const AVATAR = `<div class="avatar-ring">
+  <img src="./avatar.png" alt="@jerahreeves"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <span class="avatar-initials" style="display:none">JR</span>
+</div>`;
+
+/* ── SLIDES ── */
+const SLIDES = [
+
+  // 0 · COVER (styled like CTA — big type front and center)
+  { render:()=>`
+    <div class="cc" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 72px">
+      ${AVATAR}
+      <div class="cap" style="margin-top:32px;margin-bottom:6px">@jerahreeves</div>
+      <div class="cap" style="margin-bottom:56px;color:var(--DIV)">Swipe to read →</div>
+      <div class="ds sz-cover" style="max-width:860px">Scroll-<br>Stopping<br><em>Carousels</em></div>
+      <div class="body" style="margin-top:44px;max-width:700px;font-size:27px;color:var(--MUTED)">7 laws on what separates carousels people <em style="font-family:'Playfair Display',Georgia,serif;font-style:italic">finish</em> from ones they forget.</div>
+    </div>`
+  },
+
+  // 1 · LAW 01
+  { render:()=>`
+    <div class="cc" style="padding:148px 64px 148px;display:flex;flex-direction:column">
+      <div class="law">Law 01 of 07</div>
+      <div class="rule"></div>
+      <div class="ds sz-arg" style="margin-bottom:44px">Lead with <em>friction.</em></div>
+      <div class="body" style="max-width:900px">The first card is the only one competing for attention. Design it like a billboard, not a chapter heading. Three seconds to earn the swipe — spend them on one undeniable idea.</div>
+      <div class="tile tile-lilac" style="margin-top:auto">
+        <q>Your cover is not a title. It is a promise you owe the reader.</q>
+      </div>
+    </div>`
+  },
+
+  // 2 · LAW 02
+  { render:()=>`
+    <div class="cc" style="padding:148px 64px 148px;display:flex;flex-direction:column">
+      <div class="law">Law 02 of 07</div>
+      <div class="rule"></div>
+      <div class="ds sz-arg" style="margin-bottom:44px"><em>One idea</em> per slide.</div>
+      <div class="body" style="max-width:900px">Carousels collapse when each slide carries three arguments. Ruthless reduction is the edit. Say one thing clearly, then trust the swipe to carry the reader forward.</div>
+      <div class="tile tile-paper3" style="margin-top:auto;display:flex;align-items:flex-start;gap:24px">
+        <div style="font-size:68px;line-height:1;color:var(--DIV);font-family:'Playfair Display',Georgia,serif;flex-shrink:0">×3</div>
+        <div>
+          <div style="font-size:22px;font-weight:600;color:var(--INK);margin-bottom:8px">Ideas per slide = Drop-off rate</div>
+          <div class="body" style="font-size:24px">More ideas → fewer people reach your CTA.</div>
+        </div>
+      </div>
+    </div>`
+  },
+
+  // 3 · LAW 03
+  { render:()=>`
+    <div class="cc" style="padding:148px 64px 148px;display:flex;flex-direction:column">
+      <div class="law">Law 03 of 07</div>
+      <div class="rule"></div>
+      <div class="ds sz-arg" style="margin-bottom:44px">Typography <em>is</em> the design.</div>
+      <div class="body" style="max-width:900px;margin-bottom:48px">Most carousels have no design budget. The typeface, weight, and spacing are your production values. Choose your type system before you write a single word.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:auto">
+        <div class="tile tile-lilac" style="padding:30px 34px">
+          <div class="cap" style="margin-bottom:12px;font-size:16px">Do this</div>
+          <div style="font-size:26px;font-weight:600;color:var(--INK);font-family:'Playfair Display',Georgia,serif;line-height:1.3">One elegant<br>typeface</div>
+        </div>
+        <div class="tile tile-paper3" style="padding:30px 34px">
+          <div class="cap" style="margin-bottom:12px;font-size:16px">Not this</div>
+          <div style="font-size:21px;color:var(--MUTED);line-height:1.4">Three fonts, four weights, and a drop shadow</div>
+        </div>
+      </div>
+    </div>`
+  },
+
+  // 4 · LAW 04
+  { render:()=>`
+    <div class="cc" style="padding:148px 64px 148px;display:flex;flex-direction:column">
+      <div class="law">Law 04 of 07</div>
+      <div class="rule"></div>
+      <div class="ds sz-arg" style="margin-bottom:44px"><em>Contrast</em> earns<br>attention.</div>
+      <div class="body" style="max-width:900px">Light cards, dark cards. Large type, small type. Quiet slides, loud slides. Vary your density intentionally — rhythm is a design tool, not a side effect.</div>
+      <div class="tile tile-ink" style="margin-top:auto">
+        <q style="color:#FAFAF5">When every slide is loud, none of them are.</q>
+      </div>
+    </div>`
+  },
+
+  // 5 · LAW 05
+  { render:()=>`
+    <div class="cc" style="padding:148px 64px 148px;display:flex;flex-direction:column">
+      <div class="law">Law 05 of 07</div>
+      <div class="rule"></div>
+      <div class="ds sz-arg" style="margin-bottom:44px">The <em>last</em> card<br>is a door.</div>
+      <div class="body" style="max-width:900px">Don't end with "thanks for reading." End with the next move — save, share, follow, reply, DM. The CTA slide is the most valuable real estate in the carousel.</div>
+      <div class="tile tile-blue" style="margin-top:auto;display:flex;align-items:center;gap:32px">
+        <div style="font-size:60px;line-height:1;color:var(--BLUE);font-family:'Playfair Display',Georgia,serif;flex-shrink:0">→</div>
+        <div class="body" style="font-size:26px;color:var(--BLUE);font-weight:600">Every slide earns the next.<br>The last one earns the follow.</div>
+      </div>
+    </div>`
+  },
+
+  // 6 · CTA
+  { render:()=>`
+    <div class="cc" style="display:flex;flex-direction:column;padding:148px 64px;justify-content:space-between">
+      <div>
+        <div class="cap" style="margin-bottom:40px">Save this · Share this →</div>
+        <div class="ds sz-cta">Share<br>this with<br>your <em>team.</em></div>
+      </div>
+      <div>
+        <div class="body" style="font-size:27px;color:var(--MUTED);margin-bottom:44px;max-width:740px">If one slide made you stop and think — forward it. Great ideas compound when shared.</div>
+        <div style="display:flex;align-items:center;gap:20px">
+          ${AVATAR.replace('width:160px;height:160px','width:64px;height:64px').replace('font-size:52px','font-size:22px')}
+          <div>
+            <div style="font-size:24px;font-weight:600;color:var(--INK)">@jerahreeves</div>
+            <div class="cap" style="margin-bottom:0;font-size:17px">Follow for more design notes</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  },
+];
+
+/* ── STATE ── */
+const TOTAL = SLIDES.length;
+let idx = parseInt(localStorage.getItem('carousel_idx')||'0',10);
+if(idx>=TOTAL||idx<0) idx=0;
+
+/* ── RENDER ── */
+function render(animate){
+  const root=document.getElementById('pptx-slide-root');
+  root.innerHTML = pillTop() + SLIDES[idx].render() + pillBottom();
+  if(animate){root.classList.remove('anim');void root.offsetWidth;root.classList.add('anim')}
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===idx));
+  document.getElementById('np').disabled = idx===0;
+  document.getElementById('nn').disabled = idx===TOTAL-1;
+  localStorage.setItem('carousel_idx',idx);
+}
+
+/* ── SCALE ── */
+function rescale(){
+  const s=Math.min(window.innerWidth/1080,window.innerHeight/1350,1);
+  document.documentElement.style.setProperty('--scale',s);
+}
+window.addEventListener('resize',rescale);
+rescale();
+
+/* ── DOTS ── */
+const dotsEl=document.getElementById('dots');
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===idx?' on':'');
+  d.addEventListener('click',()=>{idx=i;render(true)});
+  dotsEl.appendChild(d);
+}
+
+/* ── NAV ── */
+document.getElementById('np').addEventListener('click',()=>{if(idx>0){idx--;render(true)}});
+document.getElementById('nn').addEventListener('click',()=>{if(idx<TOTAL-1){idx++;render(true)}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'&&idx<TOTAL-1){idx++;render(false)}
+  if(e.key==='ArrowLeft'&&idx>0){idx--;render(false)}
+});
+
+/* ── SWATCHES ── */
+document.querySelectorAll('.sw').forEach(sw=>{
+  sw.addEventListener('click',()=>{
+    document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));
+    sw.classList.add('on');
+    document.body.style.background=sw.dataset.bg;
+  });
+});
+
+/* ── API ── */
+window.__goToSlide=i=>{if(i>=0&&i<TOTAL){idx=i;render(true)}};
+
+render(false);
+</script>
+</body>
+</html>
